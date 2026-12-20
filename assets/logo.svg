@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SkyPulse Logo">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0277BD"/>
+      <stop offset="100%" stop-color="#42A5F5"/>
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB300"/>
+      <stop offset="100%" stop-color="#FF8C00"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#skyGrad)"/>
+  <circle cx="42" cy="22" r="9" fill="url(#sunGrad)"/>
+  <path d="M22 44h21a9 9 0 0 0 1.4-17.88A13 13 0 0 0 19.2 28.5 8 8 0 0 0 22 44z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M13 38h7l3.2-6 4 10 3.6-7 2.8 3H43" fill="none" stroke="#0277BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

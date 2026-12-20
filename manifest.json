@@ -1,0 +1,17 @@
+{
+  "name": "SkyPulse Weather Intelligence",
+  "short_name": "SkyPulse",
+  "description": "Real-time weather conditions, hourly and daily forecasts, interactive maps, and BMKG severe weather alerts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E1F5FE",
+  "theme_color": "#0277BD",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
