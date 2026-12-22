@@ -48,10 +48,10 @@
     if (Number.isNaN(parsed.getTime())) {
       return isoDate;
     }
-    return parsed.toLocaleDateString('en-US', {
+    return parsed.toLocaleDateString('id-ID', {
       weekday: 'short',
-      month: 'short',
-      day: 'numeric'
+      day: 'numeric',
+      month: 'short'
     });
   }
 
@@ -88,7 +88,7 @@
         datasets: [
           {
             type: 'line',
-            label: `Temperature (${unitSymbol})`,
+            label: `Suhu (${unitSymbol})`,
             data: temps,
             borderColor: palette.tempLine,
             backgroundColor: palette.tempFill,
@@ -100,7 +100,7 @@
           },
           {
             type: 'bar',
-            label: 'Chance of Rain (%)',
+            label: 'Peluang Hujan (%)',
             data: rainProbs,
             backgroundColor: palette.rainBar,
             borderColor: palette.rainBorder,
@@ -204,7 +204,7 @@
         datasets: [
           {
             type: 'line',
-            label: `High (${unitSymbol})`,
+            label: `Tertinggi (${unitSymbol})`,
             data: maxTemps,
             borderColor: palette.maxLine,
             backgroundColor: palette.maxLine,
@@ -214,7 +214,7 @@
           },
           {
             type: 'line',
-            label: `Low (${unitSymbol})`,
+            label: `Terendah (${unitSymbol})`,
             data: minTemps,
             borderColor: palette.lowLine,
             backgroundColor: palette.lowLine,
@@ -224,7 +224,7 @@
           },
           {
             type: 'bar',
-            label: 'Highest Rain Chance (%)',
+            label: 'Peluang Hujan Maks (%)',
             data: rainProbs,
             backgroundColor: palette.rainBar,
             borderColor: palette.rainBorder,

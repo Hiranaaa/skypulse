@@ -11,9 +11,11 @@
   function buildLocationPopupNode(label, lat, lon) {
     const wrap = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = label || 'Selected Location';
+    title.textContent = label || 'Kota Terpilih';
     const coords = document.createElement('div');
-    coords.textContent = `Lat ${lat.toFixed(3)}, Lon ${lon.toFixed(3)}`;
+    coords.style.fontSize = '12px';
+    coords.style.marginTop = '2px';
+    coords.textContent = `Koordinat: ${lat.toFixed(2)}, ${lon.toFixed(2)}`;
     wrap.appendChild(title);
     wrap.appendChild(coords);
     return wrap;
@@ -24,14 +26,14 @@
     wrap.style.maxWidth = '240px';
 
     const title = document.createElement('strong');
-    title.textContent = alert.title || 'BMKG Weather Alert';
+    title.textContent = alert.title || 'Peringatan Cuaca BMKG';
     wrap.appendChild(title);
 
     if (alert.detail && alert.detail.areaDesc) {
       const area = document.createElement('div');
       area.style.marginTop = '4px';
       area.style.fontSize = '12px';
-      area.textContent = `Area: ${alert.detail.areaDesc}`;
+      area.textContent = `Wilayah: ${alert.detail.areaDesc}`;
       wrap.appendChild(area);
     }
 
@@ -41,12 +43,16 @@
       windowEl.style.fontSize = '12px';
       const eff = alert.detail.effective ? alert.detail.effective.slice(11, 16) : '--:--';
       const exp = alert.detail.expires ? alert.detail.expires.slice(11, 16) : '--:--';
-      windowEl.textContent = `Active: ${eff} - ${exp}`;
+      windowEl.textContent = `Berlaku: ${eff} – ${exp}`;
       wrap.appendChild(windowEl);
     }
 
-    const summaryText =
+    const rawSummary =
       (alert.detail && alert.detail.description) || alert.description || '';
+    const summaryText =
+      SkyPulse.api && SkyPulse.api.formatReadableBmkgText
+        ? SkyPulse.api.formatReadableBmkgText(rawSummary)
+        : rawSummary;
     if (summaryText) {
       const desc = document.createElement('p');
       desc.style.margin = '6px 0 0';

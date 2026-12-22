@@ -26,13 +26,13 @@
 
   const PRESET_LOCATIONS = [
     DEFAULT_LOCATION,
-    { id: '1650357', name: 'Bandung', admin1: 'West Java', country: 'Indonesia', latitude: -6.92222, longitude: 107.60694, timezone: 'Asia/Jakarta' },
-    { id: '1625822', name: 'Surabaya', admin1: 'East Java', country: 'Indonesia', latitude: -7.24917, longitude: 112.75083, timezone: 'Asia/Jakarta' },
-    { id: '1621177', name: 'Yogyakarta', admin1: 'Yogyakarta', country: 'Indonesia', latitude: -7.78278, longitude: 110.36083, timezone: 'Asia/Jakarta' },
-    { id: '1645528', name: 'Denpasar', admin1: 'Bali', country: 'Indonesia', latitude: -8.65, longitude: 115.21667, timezone: 'Asia/Makassar' },
-    { id: '1634614', name: 'Medan', admin1: 'North Sumatra', country: 'Indonesia', latitude: 3.58333, longitude: 98.66667, timezone: 'Asia/Jakarta' },
-    { id: '1880252', name: 'Singapore', admin1: '', country: 'Singapore', latitude: 1.28967, longitude: 103.85007, timezone: 'Asia/Singapore' },
-    { id: '1850147', name: 'Tokyo', admin1: 'Tokyo', country: 'Japan', latitude: 35.6895, longitude: 139.69171, timezone: 'Asia/Tokyo' }
+    { id: '1650357', name: 'Bandung', admin1: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', latitude: -6.92222, longitude: 107.60694, timezone: 'Asia/Jakarta' },
+    { id: '1625822', name: 'Surabaya', admin1: 'Jawa Timur', country: 'Indonesia', countryCode: 'ID', latitude: -7.24917, longitude: 112.75083, timezone: 'Asia/Jakarta' },
+    { id: '1621177', name: 'Yogyakarta', admin1: 'Yogyakarta', country: 'Indonesia', countryCode: 'ID', latitude: -7.78278, longitude: 110.36083, timezone: 'Asia/Jakarta' },
+    { id: '1645528', name: 'Denpasar', admin1: 'Bali', country: 'Indonesia', countryCode: 'ID', latitude: -8.65, longitude: 115.21667, timezone: 'Asia/Makassar' },
+    { id: '1634614', name: 'Medan', admin1: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', latitude: 3.58333, longitude: 98.66667, timezone: 'Asia/Jakarta' },
+    { id: '1880252', name: 'Singapura', admin1: '', country: 'Singapura', countryCode: 'SG', latitude: 1.28967, longitude: 103.85007, timezone: 'Asia/Singapore' },
+    { id: '1850147', name: 'Tokyo', admin1: 'Tokyo', country: 'Jepang', countryCode: 'JP', latitude: 35.6895, longitude: 139.69171, timezone: 'Asia/Tokyo' }
   ];
 
   const DEFAULT_SETTINGS = {
@@ -81,7 +81,7 @@
     try {
       global.localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {
-      // Ignore storage quota or private browsing errors gracefully.
+      // Abaikan kegagalan storage pada mode privat.
     }
   }
 
@@ -91,7 +91,7 @@
 
   function formatLocationLabel(loc) {
     if (!loc) {
-      return 'Unknown Location';
+      return 'Lokasi Tidak Diketahui';
     }
     const parts = [loc.name];
     if (loc.admin1 && loc.admin1 !== loc.name) {
@@ -135,6 +135,7 @@
     el.geolocateBtn = document.getElementById('geolocateBtn');
     el.quickCityStrip = document.getElementById('quickCityStrip');
 
+    el.heroWeatherCard = document.getElementById('heroWeatherCard');
     el.weatherAdviceCard = document.getElementById('weatherAdviceCard');
     el.adviceMainIcon = document.getElementById('adviceMainIcon');
     el.adviceHeadline = document.getElementById('adviceHeadline');
@@ -152,6 +153,12 @@
     el.currentWind = document.getElementById('currentWind');
     el.currentWindStrength = document.getElementById('currentWindStrength');
     el.currentWindDir = document.getElementById('currentWindDir');
+    el.currentRainProb = document.getElementById('currentRainProb');
+    el.currentRainDesc = document.getElementById('currentRainDesc');
+    el.currentRainTotal = document.getElementById('currentRainTotal');
+
+    el.localStatusCard = document.getElementById('localStatusCard');
+    el.localStatusIcon = document.getElementById('localStatusIcon');
     el.currentAlertCount = document.getElementById('currentAlertCount');
     el.currentAlertStatus = document.getElementById('currentAlertStatus');
 
@@ -270,7 +277,7 @@
     } else {
       el.statusBadge.classList.remove('status-offline');
       el.statusBadge.classList.add('status-live');
-      el.statusBadgeText.textContent = 'LIVE';
+      el.statusBadgeText.textContent = 'AKTIF';
     }
   }
 
@@ -279,7 +286,7 @@
     el.body.classList.toggle('dark-mode', isDark);
     el.themeToggleBtn.setAttribute(
       'aria-label',
-      isDark ? 'Switch to light theme' : 'Switch to dark theme'
+      isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
     );
     el.themeIconSun.toggleAttribute('hidden', !isDark);
     el.themeIconMoon.toggleAttribute('hidden', isDark);
@@ -296,7 +303,7 @@
     el.quickUnitLabel.textContent = isFahrenheit ? '°F' : '°C';
     el.quickUnitBtn.setAttribute(
       'aria-label',
-      isFahrenheit ? 'Unit Fahrenheit, switch to Celsius' : 'Unit Celsius, switch to Fahrenheit'
+      isFahrenheit ? 'Satuan Fahrenheit, ubah ke Celsius' : 'Satuan Celsius, ubah ke Fahrenheit'
     );
 
     document.querySelectorAll('[data-setting-unit]').forEach((btn) => {
@@ -308,8 +315,8 @@
     el.refreshIntervalSelect.value = String(state.settings.refreshMinutes);
     el.autoRefreshMeta.textContent =
       state.settings.refreshMinutes === 0
-        ? 'Auto-refresh: Manual only'
-        : `Auto-refresh: Every ${state.settings.refreshMinutes} min`;
+        ? 'Pembaruan otomatis: Manual saja'
+        : `Pembaruan otomatis: Tiap ${state.settings.refreshMinutes} menit`;
 
     applyThemeUI();
   }
@@ -326,7 +333,7 @@
     el.quickCityStrip.textContent = '';
     const label = document.createElement('span');
     label.className = 'quick-strip-label';
-    label.textContent = 'Quick cities:';
+    label.textContent = 'Kota cepat:';
     el.quickCityStrip.appendChild(label);
 
     const seen = new Set();
@@ -350,6 +357,7 @@
       btn.addEventListener('click', () => {
         if (key !== activeKey) {
           selectLocation(loc, { skipRecent: true });
+          showToast(`Menampilkan cuaca ${loc.name}`);
         }
       });
       el.quickCityStrip.appendChild(btn);
@@ -358,7 +366,7 @@
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'quick-city-pill quick-city-more';
-    moreBtn.textContent = '+ Other city';
+    moreBtn.textContent = '+ Cari kota lain';
     moreBtn.addEventListener('click', () => {
       setActiveView('locations');
       global.setTimeout(() => {
@@ -371,6 +379,7 @@
   }
 
   function renderLocationBar() {
+    const api = SkyPulse.api;
     el.currentLocationName.textContent = formatLocationLabel(state.location);
     const tzLabel =
       state.weather && state.weather.timezone
@@ -379,23 +388,22 @@
           ? state.location.timezone.replace(/_/g, ' ')
           : '';
     el.currentLocationMeta.textContent = tzLabel
-      ? `Local time (${tzLabel})`
-      : 'Local weather report';
+      ? `Waktu lokal (${tzLabel})`
+      : 'Laporan cuaca lokal';
 
     const isFav = isLocationFavorited(state.location);
     el.toggleFavoriteBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
     el.toggleFavoriteBtn.setAttribute(
       'aria-label',
-      isFav ? 'Remove city from saved list' : 'Save city to quick list'
+      isFav ? 'Hapus kota dari daftar cepat' : 'Simpan kota ke daftar cepat'
     );
 
     if (state.weather && state.weather.current && state.weather.current.time) {
-      const timeStr = state.weather.current.time.slice(11, 16);
-      const dateStr = state.weather.current.time.slice(0, 10);
-      const suffix = !navigator.onLine || state.weatherIsOffline ? ' (Saved offline)' : '';
-      el.lastUpdatedText.textContent = `Updated ${dateStr} at ${timeStr}${suffix}`;
+      const formattedTime = api.formatIndonesianDateTime(state.weather.current.time);
+      const suffix = !navigator.onLine || state.weatherIsOffline ? ' (Data tersimpan offline)' : '';
+      el.lastUpdatedText.textContent = `Diperbarui ${formattedTime}${suffix}`;
     } else {
-      el.lastUpdatedText.textContent = 'Updated: Waiting for connection';
+      el.lastUpdatedText.textContent = 'Menunggu pembaruan cuaca...';
     }
 
     renderQuickCityStrip();
@@ -423,18 +431,36 @@
 
   function getHumidityComfortLabel(humidity) {
     if (typeof humidity !== 'number' || Number.isNaN(humidity)) {
-      return 'Air moisture level';
+      return 'Kelembapan udara';
     }
     if (humidity >= 80) {
-      return 'Very humid (sticky air)';
+      return 'Sangat lembap (terasa gerah)';
     }
     if (humidity >= 55) {
-      return 'Slightly humid, pleasant';
+      return 'Cukup nyaman';
     }
     if (humidity >= 35) {
-      return 'Comfortable air';
+      return 'Udara segar & nyaman';
     }
-    return 'Dry air';
+    return 'Udara kering';
+  }
+
+  function setAdviceIcon(iconName) {
+    el.adviceMainIcon.textContent = '';
+    el.adviceMainIcon.appendChild(SkyPulse.api.createUiIcon(iconName, 20));
+  }
+
+  function appendAdviceTip(iconName, text) {
+    const li = document.createElement('li');
+    li.className = 'advice-tip-pill';
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'advice-tip-icon';
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.appendChild(SkyPulse.api.createUiIcon(iconName, 15));
+    const textSpan = document.createElement('span');
+    textSpan.textContent = text;
+    li.append(iconSpan, textSpan);
+    el.adviceTipsList.appendChild(li);
   }
 
   function renderWeatherAdviceCard() {
@@ -450,9 +476,9 @@
     el.adviceTipsList.textContent = '';
 
     if (!state.weather || !state.weather.current) {
-      el.adviceMainIcon.textContent = '🌤️';
-      el.adviceHeadline.textContent = `Checking weather for ${state.location.name}...`;
-      el.adviceSubline.textContent = 'Simple daily recommendations will appear as soon as data loads.';
+      setAdviceIcon('sun');
+      el.adviceHeadline.textContent = `Memeriksa cuaca ${state.location.name}...`;
+      el.adviceSubline.textContent = 'Ringkasan harian akan tampil setelah data diterima.';
       el.adviceActionBtn.hidden = true;
       return;
     }
@@ -468,11 +494,11 @@
 
     if (nearbyAlerts.length > 0) {
       el.weatherAdviceCard.classList.add('is-alert');
-      el.adviceMainIcon.textContent = '⚠️';
-      el.adviceHeadline.textContent = `Weather warning active near ${state.location.name}`;
-      el.adviceSubline.textContent = `${nearbyAlerts[0].title} — stay indoors or use caution if traveling.`;
+      setAdviceIcon('warning');
+      el.adviceHeadline.textContent = `Peringatan BMKG di sekitar ${state.location.name}`;
+      el.adviceSubline.textContent = `${nearbyAlerts[0].title} — harap waspada saat beraktivitas di luar.`;
       el.adviceActionBtn.hidden = false;
-      el.adviceActionBtn.textContent = 'Read Warning';
+      el.adviceActionBtn.textContent = 'Baca Peringatan';
       el.adviceActionBtn.onclick = () => {
         state.expandedAlertIds[nearbyAlerts[0].id] = true;
         renderAlertsUI();
@@ -483,96 +509,131 @@
       };
     } else if (isRainingNow || maxRainProb >= 60) {
       el.weatherAdviceCard.classList.add('is-rain');
-      el.adviceMainIcon.textContent = '☔';
-      el.adviceHeadline.textContent = 'Bring an umbrella or raincoat';
+      setAdviceIcon('umbrella');
+      el.adviceHeadline.textContent = 'Sedia payung atau jas hujan';
       el.adviceSubline.textContent = isRainingNow
-        ? `It is currently raining in ${state.location.name}, with up to ${maxRainProb}% rain chance ahead.`
-        : `Rain is likely in the next 12 hours (up to ${maxRainProb}% chance).`;
+        ? `Saat ini sedang hujan di ${state.location.name}, dengan peluang hujan hingga ${maxRainProb}% ke depan.`
+        : `Peluang hujan cukup tinggi hingga ${maxRainProb}% dalam 12 jam ke depan.`;
       el.adviceActionBtn.hidden = true;
     } else if (maxRainProb >= 30) {
       el.weatherAdviceCard.classList.add('is-rain');
-      el.adviceMainIcon.textContent = '🌦️';
-      el.adviceHeadline.textContent = 'Keep a light umbrella handy';
-      el.adviceSubline.textContent = `Moderate chance of passing rain (up to ${maxRainProb}%) over the next 12 hours.`;
+      setAdviceIcon('umbrella');
+      el.adviceHeadline.textContent = 'Siapkan payung lipat saat bepergian';
+      el.adviceSubline.textContent = `Ada potensi hujan ringan hingga sedang (${maxRainProb}%) dalam 12 jam ke depan.`;
       el.adviceActionBtn.hidden = true;
     } else {
       el.weatherAdviceCard.classList.add('is-clear');
-      el.adviceMainIcon.textContent = cur.isDay === 0 ? '🌙' : '☀️';
-      el.adviceHeadline.textContent = 'Good conditions for going outside';
-      el.adviceSubline.textContent = `Low rain risk (${maxRainProb}% peak) for the next 12 hours in ${state.location.name}.`;
+      setAdviceIcon('shield-check');
+      el.adviceHeadline.textContent = 'Cuaca kondusif untuk beraktivitas';
+      el.adviceSubline.textContent = `Risiko hujan rendah (maksimal ${maxRainProb}%) untuk 12 jam ke depan di ${state.location.name}.`;
       el.adviceActionBtn.hidden = true;
     }
 
-    const tips = [];
     if (maxRainProb >= 60) {
-      tips.push(`☂️ Rain likely: up to ${maxRainProb}% chance in next 12h`);
+      appendAdviceTip('umbrella', `Peluang hujan tinggi hingga ${maxRainProb}% dalam 12 jam`);
     } else if (maxRainProb >= 30) {
-      tips.push(`🌦️ Possible showers: ${maxRainProb}% peak chance`);
+      appendAdviceTip('droplet', `Potensi hujan ringan–sedang (${maxRainProb}% dalam 12 jam)`);
     } else {
-      tips.push(`☀️ Dry window ahead: ${maxRainProb}% peak rain chance`);
+      appendAdviceTip('sun', `Cenderung cerah/berawan (peluang hujan ${maxRainProb}%)`);
     }
 
     const feelsLikeText = api.formatTemp(cur.apparentTemperature, unit, 0);
     if (typeof cur.apparentTemperature === 'number' && cur.apparentTemperature >= 30) {
       const feelDesc =
         typeof cur.relativeHumidity === 'number' && cur.relativeHumidity >= 75
-          ? 'Feels warm & humid'
-          : 'Feels warm';
-      tips.push(`💧 ${feelDesc} (${feelsLikeText}) — stay hydrated`);
-    } else if (typeof cur.apparentTemperature === 'number' && cur.apparentTemperature <= 18) {
-      tips.push(`🧥 Feels cool (${feelsLikeText}) — light jacket recommended`);
+          ? 'Terasa hangat & lembap'
+          : 'Terasa cukup panas';
+      appendAdviceTip('thermometer', `${feelDesc} (${feelsLikeText}) — perbanyak minum air`);
+    } else if (typeof cur.apparentTemperature === 'number' && cur.apparentTemperature <= 20) {
+      appendAdviceTip('thermometer', `Udara terasa sejuk (${feelsLikeText}) — gunakan jaket ringan`);
     } else {
-      tips.push(`😊 Comfortable feel (${feelsLikeText})`);
+      appendAdviceTip('thermometer', `Suhu terasa nyaman (${feelsLikeText})`);
     }
 
     if (nearbyAlerts.length > 0) {
-      tips.push(`🚨 ${nearbyAlerts.length} active BMKG warning near ${state.location.name}`);
+      appendAdviceTip('warning', `${nearbyAlerts.length} peringatan resmi BMKG di sekitar ${state.location.name}`);
     } else {
-      tips.push(`✅ No active BMKG warnings in ${state.location.name}`);
+      appendAdviceTip('shield-check', `Tidak ada peringatan cuaca ekstrem BMKG di ${state.location.name}`);
     }
-
-    tips.forEach((tipText) => {
-      const li = document.createElement('li');
-      li.className = 'advice-tip-pill';
-      li.textContent = tipText;
-      el.adviceTipsList.appendChild(li);
-    });
   }
 
   function renderCurrentConditions() {
     const api = SkyPulse.api;
     const unit = state.settings.unit;
 
+    el.currentConditionIcon.textContent = '';
+
     if (!state.weather || !state.weather.current) {
+      el.heroWeatherCard.classList.remove('is-night');
+      el.currentConditionIcon.appendChild(api.createWeatherIcon('partly-cloudy', 1, 56));
       el.currentTemp.textContent = unit === 'fahrenheit' ? '--°F' : '--°C';
-      el.currentConditionIcon.textContent = '⛅';
-      el.currentConditionText.textContent = 'Weather unavailable right now';
-      el.currentApparent.textContent = 'Feels like --';
+      el.currentConditionText.textContent = 'Data cuaca sedang tidak tersedia';
+      el.currentApparent.textContent = 'Terasa seperti --';
       el.currentDayNight.textContent = '--';
       el.currentHumidity.textContent = '--%';
-      el.humidityComfortText.textContent = 'Air moisture level';
-      el.currentWind.textContent = unit === 'fahrenheit' ? '-- mph' : '-- km/h';
-      el.currentWindStrength.textContent = 'Wind speed';
-      el.currentWindDir.textContent = 'Wind direction';
+      el.humidityComfortText.textContent = 'Kelembapan udara';
+      el.currentWind.textContent = unit === 'fahrenheit' ? '-- mph' : '-- km/jam';
+      el.currentWindStrength.textContent = 'Kecepatan angin';
+      el.currentWindDir.textContent = 'Arah angin';
+      el.currentRainProb.textContent = '--%';
+      el.currentRainDesc.textContent = 'Peluang 12 jam ke depan';
+      el.currentRainTotal.textContent = 'Prakiraan hari ini: -- mm';
       renderWeatherAdviceCard();
       return;
     }
 
     const cur = state.weather.current;
     const wmo = api.getWeatherInfo(cur.weatherCode, cur.isDay);
+    const todayDaily = Array.isArray(state.weather.daily) && state.weather.daily[0] ? state.weather.daily[0] : null;
+    const next12 = getUpcomingHourlySlice(12);
+    const maxRain12 = next12.length
+      ? Math.max(...next12.map((item) => item.precipitationProbability || 0))
+      : 0;
+
+    el.heroWeatherCard.classList.toggle('is-night', cur.isDay === 0);
+    el.currentConditionIcon.appendChild(api.createWeatherIcon(wmo.kind, cur.isDay, 58));
 
     el.currentTemp.textContent = api.formatTemp(cur.temperature, unit, 1);
-    el.currentConditionIcon.textContent = wmo.icon;
     el.currentConditionText.textContent = wmo.label;
-    el.currentApparent.textContent = `Feels like ${api.formatTemp(cur.apparentTemperature, unit, 1)}`;
-    el.currentDayNight.textContent = cur.isDay === 0 ? 'Night' : 'Day';
+
+    const hiLoText = todayDaily
+      ? ` • Hari ini ${api.formatTemp(todayDaily.tempMax, unit, 0)}–${api.formatTemp(todayDaily.tempMin, unit, 0)}`
+      : '';
+    el.currentApparent.textContent = `Terasa seperti ${api.formatTemp(cur.apparentTemperature, unit, 1)}${hiLoText}`;
+    el.currentDayNight.textContent = cur.isDay === 0 ? 'Malam Hari' : 'Siang Hari';
+
     el.currentHumidity.textContent =
       typeof cur.relativeHumidity === 'number' ? `${Math.round(cur.relativeHumidity)}%` : '--%';
     el.humidityComfortText.textContent = getHumidityComfortLabel(cur.relativeHumidity);
+
     el.currentWind.textContent = api.formatWind(cur.windSpeed, unit);
     el.currentWindStrength.textContent = api.windStrengthLabel(cur.windSpeed);
     el.currentWindDir.textContent = api.windDirectionLabel(cur.windDirection);
+
+    el.currentRainProb.textContent = `${Math.round(maxRain12)}%`;
+    el.currentRainDesc.textContent =
+      maxRain12 >= 60
+        ? 'Berpeluang besar hujan (12 jam)'
+        : maxRain12 >= 30
+          ? 'Berpotensi hujan ringan'
+          : 'Peluang hujan rendah';
+    el.currentRainTotal.textContent = todayDaily
+      ? `Prakiraan hari ini: ${Number(todayDaily.precipitationSum || 0).toFixed(1)} mm`
+      : 'Curah hujan harian';
+
     renderWeatherAdviceCard();
+  }
+
+  function createWeatherCellNode(code, isDay) {
+    const api = SkyPulse.api;
+    const info = api.getWeatherInfo(code, isDay);
+    const wrap = document.createElement('span');
+    wrap.className = 'weather-inline-cell';
+    wrap.appendChild(api.createWeatherIcon(info.kind, info.isDay, 20));
+    const txt = document.createElement('span');
+    txt.textContent = info.label;
+    wrap.appendChild(txt);
+    return wrap;
   }
 
   function renderTrendSection() {
@@ -585,7 +646,7 @@
     el.dashboardTrendTableBody.textContent = '';
 
     if (slice.length === 0) {
-      el.trendChartSummary.textContent = 'No hourly trend data available';
+      el.trendChartSummary.textContent = 'Data prakiraan per jam belum tersedia';
       charts.destroyChart('tempChart');
       return;
     }
@@ -598,7 +659,7 @@
     const unitSuffix = unit === 'fahrenheit' ? '°F' : '°C';
     const maxRain = Math.max(...slice.map((item) => item.precipitationProbability || 0));
 
-    el.trendChartSummary.textContent = `Next ${state.trendHours} hours: ${minT}${unitSuffix} to ${maxT}${unitSuffix} • Peak rain chance ${maxRain}%`;
+    el.trendChartSummary.textContent = `${state.trendHours} jam ke depan: suhu ${minT}${unitSuffix} – ${maxT}${unitSuffix} • Peluang hujan maks ${maxRain}%`;
 
     const rendered = charts.renderHourlyComboChart('tempChart', slice, unit, isDark, false);
     el.tempChartFallback.hidden = rendered;
@@ -606,13 +667,14 @@
     const fragment = document.createDocumentFragment();
     slice.forEach((item) => {
       const tr = document.createElement('tr');
-      const info = api.getWeatherInfo(item.weatherCode, 1);
+      const hourNum = item.time ? Number(item.time.slice(11, 13)) : 12;
+      const isDayHour = hourNum >= 6 && hourNum < 18 ? 1 : 0;
 
       const tdTime = document.createElement('td');
       tdTime.textContent = item.time ? item.time.slice(11, 16) : '--';
 
       const tdCond = document.createElement('td');
-      tdCond.textContent = `${info.icon} ${info.label}`;
+      tdCond.appendChild(createWeatherCellNode(item.weatherCode, isDayHour));
 
       const tdTemp = document.createElement('td');
       tdTemp.textContent = api.formatTemp(item.temperature, unit, 1);
@@ -647,13 +709,14 @@
         const fragment = document.createDocumentFragment();
         slice.forEach((item) => {
           const tr = document.createElement('tr');
-          const info = api.getWeatherInfo(item.weatherCode, 1);
+          const hourNum = item.time ? Number(item.time.slice(11, 13)) : 12;
+          const isDayHour = hourNum >= 6 && hourNum < 18 ? 1 : 0;
 
           const tdTime = document.createElement('td');
-          tdTime.textContent = item.time ? item.time.replace('T', ' ') : '--';
+          tdTime.textContent = item.time ? api.formatIndonesianDateTime(item.time) : '--';
 
           const tdCond = document.createElement('td');
-          tdCond.textContent = `${info.icon} ${info.label}`;
+          tdCond.appendChild(createWeatherCellNode(item.weatherCode, isDayHour));
 
           const tdTemp = document.createElement('td');
           tdTemp.textContent = api.formatTemp(item.temperature, unit, 1);
@@ -683,17 +746,13 @@
         const card = document.createElement('article');
         card.className = 'daily-card';
 
-        const parsedDate = new Date(`${day.date}T12:00:00`);
         const dayEl = document.createElement('div');
         dayEl.className = 'daily-card-day';
-        dayEl.textContent = Number.isNaN(parsedDate.getTime())
-          ? day.date
-          : parsedDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        dayEl.textContent = api.formatIndonesianDay(day.date);
 
-        const info = api.getWeatherInfo(day.weatherCode, 1);
         const condEl = document.createElement('div');
         condEl.className = 'daily-card-cond';
-        condEl.textContent = `${info.icon} ${info.label}`;
+        condEl.appendChild(createWeatherCellNode(day.weatherCode, 1));
 
         const tempsEl = document.createElement('div');
         tempsEl.className = 'daily-card-temps';
@@ -707,7 +766,7 @@
 
         const rainEl = document.createElement('div');
         rainEl.className = 'daily-rain';
-        rainEl.textContent = `Rain: ${Math.round(day.precipitationProbMax || 0)}% (${Number(day.precipitationSum || 0).toFixed(1)}\u00A0mm)`;
+        rainEl.textContent = `Hujan: ${Math.round(day.precipitationProbMax || 0)}% (${Number(day.precipitationSum || 0).toFixed(1)}\u00A0mm)`;
 
         card.append(dayEl, condEl, tempsEl, rainEl);
         fragment.appendChild(card);
@@ -739,15 +798,30 @@
     return tokens.some((token) => haystack.includes(token));
   }
 
+  function translateSeverity(severity) {
+    if (!severity) {
+      return '';
+    }
+    const map = {
+      Extreme: 'Ekstrem',
+      Severe: 'Berat',
+      Moderate: 'Waspada',
+      Minor: 'Ringan'
+    };
+    return map[severity] || severity;
+  }
+
   function formatAlertTimeRange(alert) {
     if (alert.detail && (alert.detail.effective || alert.detail.expires)) {
       const eff = alert.detail.effective ? alert.detail.effective.slice(11, 16) : '';
       const exp = alert.detail.expires ? alert.detail.expires.slice(11, 16) : '';
       if (eff && exp) {
-        return `Active ${eff} – ${exp}`;
+        return `Berlaku pukul ${eff} – ${exp}`;
       }
     }
-    return alert.pubDate ? `Issued: ${alert.pubDate}` : 'Active BMKG Warning';
+    return alert.pubDate
+      ? `Rilis BMKG: ${SkyPulse.api.formatRssDateIndonesian(alert.pubDate)}`
+      : 'Peringatan Aktif BMKG';
   }
 
   async function toggleAlertExpansion(alert) {
@@ -764,12 +838,13 @@
         SkyPulse.map.renderAlertPolygons(state.alertsData.alerts);
         renderAlertsUI();
       } catch (_) {
-        // Keep RSS summary visible even if CAP detail fetch fails.
+        // Pertahankan ringkasan RSS jika detail XML gagal dimuat.
       }
     }
   }
 
   function createAlertListItem(alert) {
+    const api = SkyPulse.api;
     const li = document.createElement('li');
     const isExpanded = Boolean(state.expandedAlertIds[alert.id]);
     const isUrgent =
@@ -798,7 +873,7 @@
     const glyph = document.createElement('span');
     glyph.className = 'alert-warn-glyph';
     glyph.setAttribute('aria-hidden', 'true');
-    glyph.textContent = '⚠';
+    glyph.appendChild(api.createUiIcon('warning', 17));
 
     const textBlock = document.createElement('div');
     const titleEl = document.createElement('div');
@@ -815,14 +890,14 @@
     if (alert.detail && alert.detail.severity) {
       const sevPill = document.createElement('span');
       sevPill.className = 'alert-pill';
-      sevPill.textContent = alert.detail.severity;
+      sevPill.textContent = translateSeverity(alert.detail.severity);
       metaLine.appendChild(sevPill);
     }
 
     if (isNearby) {
       const nearPill = document.createElement('span');
       nearPill.className = 'alert-pill';
-      nearPill.textContent = `Near ${state.location.name}`;
+      nearPill.textContent = `Dekat ${state.location.name}`;
       metaLine.appendChild(nearPill);
     }
 
@@ -844,19 +919,19 @@
       const details = document.createElement('div');
       details.className = 'alert-details';
 
-      const descText =
+      const rawDesc =
         (alert.detail && alert.detail.description) ||
         alert.description ||
-        'No detailed description provided.';
+        'Rincian peringatan belum tersedia.';
       const descP = document.createElement('p');
       descP.className = 'alert-description';
-      descP.textContent = descText;
+      descP.textContent = api.formatReadableBmkgText(rawDesc);
       details.appendChild(descP);
 
       if (alert.detail && alert.detail.areaDesc) {
         const areaP = document.createElement('p');
         areaP.className = 'stat-meta';
-        areaP.textContent = `Province / Region: ${alert.detail.areaDesc}`;
+        areaP.textContent = `Wilayah Provinsi: ${alert.detail.areaDesc}`;
         details.appendChild(areaP);
       }
 
@@ -871,7 +946,7 @@
         const mapBtn = document.createElement('button');
         mapBtn.type = 'button';
         mapBtn.className = 'btn btn-primary btn-sm';
-        mapBtn.textContent = 'Show Area on Map';
+        mapBtn.textContent = 'Lihat Area di Peta';
         mapBtn.addEventListener('click', () => {
           setActiveView('dashboard');
           global.setTimeout(() => {
@@ -885,14 +960,14 @@
         actions.appendChild(mapBtn);
       }
 
-      const safeCapUrl = SkyPulse.api.safeHttpsUrl(alert.link, 'bmkg.go.id');
+      const safeCapUrl = api.safeHttpsUrl(alert.link, 'bmkg.go.id');
       if (safeCapUrl) {
         const capLink = document.createElement('a');
         capLink.className = 'btn btn-outline btn-sm';
         capLink.href = safeCapUrl;
         capLink.target = '_blank';
         capLink.rel = 'noopener noreferrer';
-        capLink.textContent = 'Official BMKG Notice';
+        capLink.textContent = 'Buka Sumber Resmi BMKG';
         actions.appendChild(capLink);
       }
 
@@ -921,6 +996,7 @@
   }
 
   function renderAlertsUI() {
+    const api = SkyPulse.api;
     const allAlerts = state.alertsData.alerts || [];
     const sorted = [...allAlerts].sort((a, b) => {
       const aNear = isAlertNearLocation(a, state.location) ? 1 : 0;
@@ -929,13 +1005,32 @@
     });
 
     const nearbyCount = sorted.filter((a) => isAlertNearLocation(a, state.location)).length;
-    el.currentAlertCount.textContent = `${nearbyCount} Nearby`;
-    if (allAlerts.length === 0) {
-      el.currentAlertStatus.textContent = 'No weather warnings across Indonesia';
-    } else if (nearbyCount > 0) {
-      el.currentAlertStatus.textContent = `${nearbyCount} active near ${state.location.name} (${allAlerts.length} total nationwide)`;
+
+    el.localStatusIcon.textContent = '';
+    el.localStatusCard.classList.remove('is-safe', 'is-alert');
+    el.heroWeatherCard.classList.toggle('is-alert', nearbyCount > 0);
+
+    if (nearbyCount > 0) {
+      el.localStatusCard.classList.add('is-alert');
+      el.localStatusIcon.appendChild(api.createUiIcon('warning', 20));
+      el.currentAlertCount.textContent = `${nearbyCount} Waspada`;
+      el.currentAlertStatus.textContent = `Ada peringatan di sekitar ${state.location.name}`;
     } else {
-      el.currentAlertStatus.textContent = `Clear in ${state.location.name} (${allAlerts.length} in other regions)`;
+      el.localStatusCard.classList.add('is-safe');
+      el.localStatusIcon.appendChild(api.createUiIcon('shield-check', 20));
+      el.currentAlertCount.textContent = 'Aman';
+      el.currentAlertStatus.textContent =
+        allAlerts.length > 0
+          ? `Tidak ada peringatan di ${state.location.name} (${allAlerts.length} di daerah lain)`
+          : 'Tidak ada peringatan cuaca ekstrem di Indonesia';
+    }
+
+    // Badge sidebar hanya tampil menonjol jika ada peringatan di sekitar kota pilihan.
+    if (nearbyCount > 0) {
+      el.sidebarAlertBadge.textContent = String(nearbyCount);
+      el.sidebarAlertBadge.hidden = false;
+    } else {
+      el.sidebarAlertBadge.hidden = true;
     }
 
     if (el.dashboardLocalAlertNotice) {
@@ -944,31 +1039,24 @@
       } else if (nearbyCount > 0) {
         el.dashboardLocalAlertNotice.hidden = false;
         el.dashboardLocalAlertNotice.className = 'local-alert-notice is-warning';
-        el.dashboardLocalAlertNotice.textContent = `⚠️ ${nearbyCount} warning(s) near ${state.location.name} — tap an item below to read safety advice.`;
+        el.dashboardLocalAlertNotice.textContent = `${nearbyCount} peringatan BMKG aktif di sekitar ${state.location.name}. Ketuk daftar di bawah untuk membaca detail wilayah.`;
       } else {
         el.dashboardLocalAlertNotice.hidden = false;
         el.dashboardLocalAlertNotice.className = 'local-alert-notice is-safe';
-        el.dashboardLocalAlertNotice.textContent = `✅ No warnings for ${state.location.name}. Showing ${allAlerts.length} warning(s) in other Indonesian regions.`;
+        el.dashboardLocalAlertNotice.textContent = `Wilayah ${state.location.name} terpantau aman. Berikut ${allAlerts.length} peringatan aktif untuk provinsi lain di Indonesia.`;
       }
     }
 
-    if (allAlerts.length > 0) {
-      el.sidebarAlertBadge.textContent = String(allAlerts.length);
-      el.sidebarAlertBadge.hidden = false;
-    } else {
-      el.sidebarAlertBadge.hidden = true;
-    }
-
     const dashSub = state.alertsIsOffline
-      ? 'Saved BMKG warnings (Offline)'
-      : 'Official early warnings from BMKG';
+      ? 'Menampilkan peringatan tersimpan (Offline)'
+      : 'Peringatan dini cuaca ekstrem langsung dari BMKG.go.id';
     el.dashboardAlertsMeta.textContent = dashSub;
-    el.alertsFeedMeta.textContent = `${allAlerts.length} active warning(s) nationwide • ${nearbyCount} near ${state.location.name}`;
+    el.alertsFeedMeta.textContent = `${allAlerts.length} peringatan aktif nasional • ${nearbyCount} di sekitar ${state.location.name}`;
 
     renderAlertsList(
       el.dashboardAlertsList,
       sorted.slice(0, 6),
-      'No active warnings right now'
+      'Tidak ada peringatan dini aktif saat ini'
     );
 
     const query = state.alertsFilter.trim().toLowerCase();
@@ -995,10 +1083,10 @@
       el.fullAlertsList,
       filtered,
       state.alertsNearOnly
-        ? `No active BMKG warnings near ${state.location.name}`
+        ? `Tidak ada peringatan BMKG di sekitar ${state.location.name}`
         : query
-          ? 'No warnings match your search'
-          : 'No active weather warnings right now'
+          ? 'Tidak ada peringatan yang cocok dengan pencarian Anda'
+          : 'Tidak ada peringatan dini aktif saat ini'
     );
     renderWeatherAdviceCard();
   }
@@ -1013,12 +1101,12 @@
     if (state.favorites.length === 0) {
       const emptySidebar = document.createElement('li');
       emptySidebar.className = 'sidebar-meta';
-      emptySidebar.textContent = 'No saved locations yet.';
+      emptySidebar.textContent = 'Belum ada kota tersimpan.';
       el.sidebarFavoritesList.appendChild(emptySidebar);
 
       const emptyFull = document.createElement('li');
       emptyFull.className = 'empty-state';
-      emptyFull.textContent = 'No favorite locations saved yet. Click the star icon or search above to save one.';
+      emptyFull.textContent = 'Belum ada kota tersimpan. Klik ikon bintang di beranda untuk menyimpan kota favorit.';
       el.favoritesList.appendChild(emptyFull);
     } else {
       state.favorites.forEach((loc) => {
@@ -1038,7 +1126,7 @@
           closeMobileSidebar();
           selectLocation(loc);
           setActiveView('dashboard');
-          showToast(`Switched to ${loc.name}`);
+          showToast(`Menampilkan cuaca ${loc.name}`);
         });
         sideLi.appendChild(sideBtn);
         el.sidebarFavoritesList.appendChild(sideLi);
@@ -1051,7 +1139,9 @@
         titleDiv.textContent = formatLocationLabel(loc);
         const subDiv = document.createElement('span');
         subDiv.className = 'search-result-sub';
-        subDiv.textContent = `Lat ${Number(loc.latitude).toFixed(2)}, Lon ${Number(loc.longitude).toFixed(2)}`;
+        subDiv.textContent = loc.timezone && loc.timezone !== 'auto'
+          ? `Zona waktu: ${loc.timezone.replace(/_/g, ' ')}`
+          : `Koordinat: ${Number(loc.latitude).toFixed(2)}, ${Number(loc.longitude).toFixed(2)}`;
         infoDiv.append(titleDiv, subDiv);
 
         const actionsDiv = document.createElement('div');
@@ -1060,7 +1150,7 @@
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className = 'btn btn-primary btn-sm';
-        loadBtn.textContent = key === activeKey ? 'Active' : 'Open';
+        loadBtn.textContent = key === activeKey ? 'Aktif' : 'Pilih';
         loadBtn.addEventListener('click', () => {
           selectLocation(loc);
           setActiveView('dashboard');
@@ -1069,7 +1159,7 @@
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'btn btn-outline btn-sm';
-        removeBtn.textContent = 'Remove';
+        removeBtn.textContent = 'Hapus';
         removeBtn.addEventListener('click', () => {
           removeFavorite(loc);
         });
@@ -1083,7 +1173,7 @@
     if (state.recent.length === 0) {
       const emptyRecent = document.createElement('li');
       emptyRecent.className = 'empty-state';
-      emptyRecent.textContent = 'Your recent location searches will appear here.';
+      emptyRecent.textContent = 'Riwayat kota yang baru dicari akan muncul di sini.';
       el.recentSearchesList.appendChild(emptyRecent);
     } else {
       state.recent.forEach((loc) => {
@@ -1099,7 +1189,7 @@
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'btn btn-outline btn-sm';
-        openBtn.textContent = 'View';
+        openBtn.textContent = 'Lihat';
         openBtn.addEventListener('click', () => {
           selectLocation(loc);
           setActiveView('dashboard');
@@ -1117,7 +1207,7 @@
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'preset-chip';
-      chip.textContent = `${loc.name}${loc.countryCode ? ` (${loc.countryCode})` : ''}`;
+      chip.textContent = `${loc.name}${loc.countryCode && loc.countryCode !== 'ID' ? ` (${loc.countryCode})` : ''}`;
       chip.addEventListener('click', () => {
         selectLocation(loc);
         setActiveView('dashboard');
@@ -1154,7 +1244,7 @@
     renderLocationBar();
     renderFavoritesAndRecent();
     showToast(
-      wasFav ? `Removed ${loc.name} from saved cities` : `Saved ${loc.name} to quick list`
+      wasFav ? `${loc.name} dihapus dari kota tersimpan` : `${loc.name} disimpan ke daftar cepat`
     );
   }
 
@@ -1164,7 +1254,7 @@
     writeStorage(STORAGE_KEYS.FAVORITES, state.favorites);
     renderLocationBar();
     renderFavoritesAndRecent();
-    showToast(`Removed ${loc.name} from saved cities`);
+    showToast(`${loc.name} dihapus dari kota tersimpan`);
   }
 
   function persistWeatherCache(loc, weather) {
@@ -1197,13 +1287,13 @@
         state.weather = cache[cacheKey];
         state.weatherIsOffline = true;
         showBanner(
-          `Offline mode — displaying cached weather snapshot for ${loc.name}.`,
+          `Mode offline — menampilkan data cuaca tersimpan untuk ${loc.name}.`,
           'warn'
         );
       } else {
         state.weather = null;
         state.weatherIsOffline = true;
-        showBanner('No connection — unable to load weather for this location.', 'error');
+        showBanner('Tidak ada koneksi internet — gagal memuat cuaca untuk lokasi ini.', 'error');
       }
       renderAllWeatherViews();
       return;
@@ -1213,10 +1303,7 @@
       const weather = await SkyPulse.api.fetchWeather(loc.latitude, loc.longitude);
       state.weather = weather;
       state.weatherIsOffline = false;
-      if (
-        (!loc.timezone || loc.timezone === 'auto') &&
-        weather.timezone
-      ) {
+      if ((!loc.timezone || loc.timezone === 'auto') && weather.timezone) {
         state.location.timezone = weather.timezone;
         writeStorage(STORAGE_KEYS.LOCATION, state.location);
       }
@@ -1227,13 +1314,13 @@
         state.weather = cache[cacheKey];
         state.weatherIsOffline = true;
         showBanner(
-          `Live weather fetch failed — showing cached data for ${loc.name} (Offline fallback).`,
+          `Gagal mengambil data terbaru — menampilkan data tersimpan untuk ${loc.name} (Offline).`,
           'warn'
         );
       } else {
         state.weather = null;
         state.weatherIsOffline = true;
-        showBanner('Unable to load weather data from Open-Meteo. Check your connection and retry.', 'error');
+        showBanner('Gagal terhubung ke server Open-Meteo. Periksa koneksi internet lalu coba lagi.', 'error');
       }
     }
 
@@ -1254,7 +1341,7 @@
       SkyPulse.map.renderAlertPolygons(state.alertsData.alerts);
       renderAlertsUI();
       if (options && options.showFeedback) {
-        showToast('Offline — showing saved warnings', 'warn');
+        showToast('Mode offline — menampilkan peringatan tersimpan', 'warn');
       }
       return;
     }
@@ -1267,7 +1354,7 @@
       writeStorage(STORAGE_KEYS.ALERTS_CACHE, result);
       SkyPulse.map.renderAlertPolygons(result.alerts);
       if (options && options.showFeedback) {
-        showToast(`BMKG warnings checked (${result.alerts.length} nationwide)`);
+        showToast(`Peringatan BMKG diperbarui (${result.alerts.length} aktif nasional)`);
       }
     } catch (_) {
       if (cachedAlerts && Array.isArray(cachedAlerts.alerts)) {
@@ -1276,7 +1363,7 @@
       }
       SkyPulse.map.renderAlertPolygons(state.alertsData.alerts);
       if (options && options.showFeedback) {
-        showToast('Could not reach BMKG right now', 'warn');
+        showToast('Server BMKG belum dapat dijangkau saat ini', 'warn');
       }
     }
 
@@ -1294,8 +1381,8 @@
       if (options && options.showFeedback) {
         showToast(
           !navigator.onLine || state.weatherIsOffline
-            ? 'Offline — showing saved weather snapshot'
-            : `Updated weather & warnings for ${state.location.name}`
+            ? 'Mode offline — menampilkan data tersimpan'
+            : `Cuaca & peringatan ${state.location.name} diperbarui`
         );
       }
     } finally {
@@ -1329,8 +1416,8 @@
       const msg = document.createElement('div');
       msg.className = 'search-result-btn';
       msg.textContent = query
-        ? `No locations found for "${query}"`
-        : 'Type at least 2 characters';
+        ? `Kota "${query}" tidak ditemukan`
+        : 'Ketik minimal 2 huruf';
       li.appendChild(msg);
       el.headerSearchResults.appendChild(li);
       el.headerSearchResults.hidden = false;
@@ -1356,7 +1443,7 @@
 
       const coords = document.createElement('span');
       coords.className = 'search-result-sub';
-      coords.textContent = `${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}`;
+      coords.textContent = item.countryCode || '';
 
       btn.append(left, coords);
       btn.addEventListener('click', () => {
@@ -1365,6 +1452,7 @@
         el.headerSearchInput.value = '';
         selectLocation(item);
         setActiveView('dashboard');
+        showToast(`Menampilkan cuaca ${item.name}`);
       });
 
       li.appendChild(btn);
@@ -1380,7 +1468,7 @@
     if (!results || results.length === 0) {
       const empty = document.createElement('li');
       empty.className = 'empty-state';
-      empty.textContent = `No matching places found for "${query}".`;
+      empty.textContent = `Tidak ada hasil yang cocok untuk "${query}".`;
       el.locationsSearchResults.appendChild(empty);
       return;
     }
@@ -1395,7 +1483,9 @@
       main.textContent = formatLocationLabel(item);
       const sub = document.createElement('span');
       sub.className = 'search-result-sub';
-      sub.textContent = `Lat ${item.latitude.toFixed(3)}, Lon ${item.longitude.toFixed(3)} • ${item.timezone}`;
+      sub.textContent = item.timezone && item.timezone !== 'auto'
+        ? `Zona waktu: ${item.timezone.replace(/_/g, ' ')}`
+        : `${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}`;
       info.append(main, sub);
 
       const actions = document.createElement('div');
@@ -1404,7 +1494,7 @@
       const selectBtn = document.createElement('button');
       selectBtn.type = 'button';
       selectBtn.className = 'btn btn-primary btn-sm';
-      selectBtn.textContent = 'Select';
+      selectBtn.textContent = 'Pilih';
       selectBtn.addEventListener('click', () => {
         selectLocation(item);
         setActiveView('dashboard');
@@ -1413,11 +1503,11 @@
       const favBtn = document.createElement('button');
       favBtn.type = 'button';
       favBtn.className = 'btn btn-outline btn-sm';
-      favBtn.textContent = isLocationFavorited(item) ? 'Saved' : 'Save';
+      favBtn.textContent = isLocationFavorited(item) ? 'Tersimpan' : 'Simpan';
       favBtn.addEventListener('click', () => {
         if (!isLocationFavorited(item)) {
           toggleFavorite(item);
-          favBtn.textContent = 'Saved';
+          favBtn.textContent = 'Tersimpan';
         }
       });
 
@@ -1434,7 +1524,7 @@
       el.headerSearchInput.setAttribute('aria-expanded', 'false');
       if (autoPickFirst) {
         el.headerSearchInput.focus();
-        showToast('Type at least 2 letters to search a city', 'warn');
+        showToast('Ketik minimal 2 huruf untuk mencari kota', 'warn');
       }
       return;
     }
@@ -1446,13 +1536,13 @@
         el.headerSearchInput.value = '';
         selectLocation(results[0]);
         setActiveView('dashboard');
-        showToast(`Switched to ${results[0].name}`);
+        showToast(`Menampilkan cuaca ${results[0].name}`);
         return;
       }
       renderDropdownSearchResults(results, query);
     } catch (_) {
-      showBanner('Location search failed. Check your connection and try again.', 'error');
-      showToast('Search failed — check connection', 'warn');
+      showBanner('Pencarian lokasi gagal. Periksa koneksi internet Anda.', 'error');
+      showToast('Gagal mencari kota — periksa koneksi', 'warn');
     }
   }
 
@@ -1460,33 +1550,33 @@
     const query = el.locationsSearchInput.value.trim();
     if (query.length < 2) {
       el.locationsSearchInput.focus();
-      showToast('Type at least 2 letters to search a city', 'warn');
+      showToast('Ketik minimal 2 huruf untuk mencari kota', 'warn');
       return;
     }
     try {
       const results = await SkyPulse.api.searchLocations(query);
       renderLocationsPageResults(results, query);
     } catch (_) {
-      showBanner('Unable to search locations while offline.', 'error');
-      showToast('Cannot search cities while offline', 'warn');
+      showBanner('Tidak dapat mencari lokasi saat offline.', 'error');
+      showToast('Tidak dapat mencari kota saat offline', 'warn');
     }
   }
 
   function handleGeolocate() {
     if (!navigator.geolocation) {
-      showBanner('Geolocation is not supported by your browser.', 'warn');
-      showToast('Location detection not supported by browser', 'warn');
+      showBanner('Browser ini belum mendukung deteksi lokasi otomatis.', 'warn');
+      showToast('Deteksi lokasi tidak didukung browser', 'warn');
       return;
     }
-    showBanner('Requesting your current location...', 'info');
-    showToast('Detecting your current location...');
+    showBanner('Meminta izin akses lokasi perangkat Anda...', 'info');
+    showToast('Mendeteksi lokasi Anda...');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const gpsLoc = {
           id: 'gps-current',
-          name: 'Current Location',
+          name: 'Lokasi Saya Saat Ini',
           admin1: '',
-          country: 'GPS Coordinates',
+          country: 'Deteksi GPS',
           latitude: Number(pos.coords.latitude.toFixed(4)),
           longitude: Number(pos.coords.longitude.toFixed(4)),
           timezone: 'auto'
@@ -1494,11 +1584,11 @@
         showBanner('', '');
         selectLocation(gpsLoc, { skipRecent: true });
         setActiveView('dashboard');
-        showToast('Updated to your detected location');
+        showToast('Lokasi berhasil diperbarui sesuai posisi Anda');
       },
       () => {
-        showBanner('Unable to access your GPS location. Please search for a city manually.', 'warn');
-        showToast('Location blocked or unavailable — search manually', 'warn');
+        showBanner('Akses lokasi ditolak atau tidak tersedia. Silakan ketik nama kota secara manual.', 'warn');
+        showToast('Izin lokasi ditolak — silakan cari kota manual', 'warn');
       },
       { timeout: 10000 }
     );
@@ -1559,6 +1649,11 @@
     writeStorage(STORAGE_KEYS.SETTINGS, state.settings);
     applySettingsUI();
     renderAllWeatherViews();
+    showToast(
+      state.settings.unit === 'fahrenheit'
+        ? 'Satuan diubah ke Fahrenheit (°F)'
+        : 'Satuan diubah ke Celsius (°C)'
+    );
   }
 
   function updateTheme(theme) {
@@ -1567,6 +1662,7 @@
     applySettingsUI();
     renderTrendSection();
     renderForecastView();
+    showToast(state.settings.theme === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif');
   }
 
   function scheduleAutoRefresh() {
@@ -1690,7 +1786,7 @@
       const willOpen = el.dashboardTrendTableWrap.hidden;
       el.dashboardTrendTableWrap.hidden = !willOpen;
       el.toggleDashboardTableBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      el.toggleDashboardTableBtn.textContent = willOpen ? 'Hide Hourly List' : 'Show Hourly List';
+      el.toggleDashboardTableBtn.textContent = willOpen ? 'Sembunyikan Daftar' : 'Lihat Daftar Jam';
     });
 
     el.resetMapBtn.addEventListener('click', () => {
@@ -1699,16 +1795,16 @@
         state.location.longitude,
         formatLocationLabel(state.location)
       );
-      showToast(`Centered map on ${state.location.name}`);
+      showToast(`Peta dipusatkan ke ${state.location.name}`);
     });
 
     el.fitAlertsMapBtn.addEventListener('click', () => {
       const fitted = SkyPulse.map.fitAlertBounds();
       if (fitted) {
-        showToast('Showing active BMKG warning areas');
+        showToast('Menampilkan semua zona peringatan aktif BMKG');
       } else {
-        showBanner('No active BMKG alert polygons are currently loaded to display on the map.', 'info');
-        showToast('No warning polygon areas available right now', 'warn');
+        showBanner('Belum ada zona poligon peringatan BMKG aktif yang termuat untuk ditampilkan di peta.', 'info');
+        showToast('Belum ada zona peringatan aktif saat ini', 'warn');
       }
     });
 
@@ -1738,14 +1834,14 @@
       const willShow = el.hourlyTableWrap.hidden;
       el.hourlyTableWrap.hidden = !willShow;
       el.toggleHourlyTableBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
-      el.toggleHourlyTableBtn.textContent = willShow ? 'Hide Hourly List' : 'Show Hourly List';
+      el.toggleHourlyTableBtn.textContent = willShow ? 'Sembunyikan Daftar' : 'Tampilkan Daftar';
     });
 
     el.toggleDailyTableBtn.addEventListener('click', () => {
       const willShow = el.dailyCardsWrap.hidden;
       el.dailyCardsWrap.hidden = !willShow;
       el.toggleDailyTableBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
-      el.toggleDailyTableBtn.textContent = willShow ? 'Hide Day Cards' : 'Show Day Cards';
+      el.toggleDailyTableBtn.textContent = willShow ? 'Sembunyikan Kartu' : 'Tampilkan Kartu';
     });
 
     el.alertsFilterInput.addEventListener('input', () => {
@@ -1780,6 +1876,11 @@
       writeStorage(STORAGE_KEYS.SETTINGS, state.settings);
       applySettingsUI();
       scheduleAutoRefresh();
+      showToast(
+        state.settings.refreshMinutes === 0
+          ? 'Pembaruan otomatis dimatikan'
+          : `Pembaruan diatur tiap ${state.settings.refreshMinutes} menit`
+      );
     });
 
     el.clearCacheBtn.addEventListener('click', () => {
@@ -1789,13 +1890,13 @@
         global.localStorage.removeItem(STORAGE_KEYS.CAP_DETAIL_CACHE);
         global.localStorage.removeItem(STORAGE_KEYS.RECENT);
       } catch (_) {
-        // Ignore storage error.
+        // Abaikan kegagalan storage.
       }
       state.capDetailCache = {};
       state.recent = [];
       renderFavoritesAndRecent();
-      showBanner('Cached weather snapshots and recent searches cleared.', 'info');
-      showToast('Saved weather cache cleared');
+      showBanner('Cache cuaca dan riwayat pencarian berhasil dihapus.', 'info');
+      showToast('Cache cuaca tersimpan berhasil dihapus');
     });
 
     el.resetSettingsBtn.addEventListener('click', () => {
@@ -1804,18 +1905,18 @@
       applySettingsUI();
       scheduleAutoRefresh();
       renderAllWeatherViews();
-      showBanner('Preferences restored to default values.', 'info');
-      showToast('Settings restored to default');
+      showBanner('Pengaturan dikembalikan ke setelan awal.', 'info');
+      showToast('Pengaturan dikembalikan ke default');
     });
 
     global.addEventListener('online', () => {
-      showBanner('Back online — refreshing live weather and alerts...', 'info');
+      showBanner('Koneksi tersambung kembali — memperbarui cuaca dan peringatan terbaru...', 'info');
       refreshAll();
     });
 
     global.addEventListener('offline', () => {
       updateConnectionStatusUI();
-      showBanner('You are offline — showing latest cached snapshots when available.', 'warn');
+      showBanner('Anda sedang offline — menampilkan data cuaca tersimpan jika tersedia.', 'warn');
       renderLocationBar();
     });
 
