@@ -105,10 +105,6 @@
 
   function cacheElements() {
     el.body = document.body;
-    el.menuToggleBtn = document.getElementById('menuToggleBtn');
-    el.sidebar = document.getElementById('sidebar');
-    el.sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
-    el.sidebarBackdrop = document.getElementById('sidebarBackdrop');
     el.toastNotice = document.getElementById('toastNotice');
     el.brandLogoLink = document.getElementById('brandLogoLink');
 
@@ -124,7 +120,6 @@
     el.themeIconSun = document.getElementById('themeIconSun');
     el.themeIconMoon = document.getElementById('themeIconMoon');
     el.refreshBtn = document.getElementById('refreshBtn');
-    el.headerSettingsBtn = document.getElementById('headerSettingsBtn');
 
     el.statusBanner = document.getElementById('statusBanner');
     el.locationContextBar = document.getElementById('locationContextBar');
@@ -172,6 +167,7 @@
     el.dashboardLocalAlertNotice = document.getElementById('dashboardLocalAlertNotice');
     el.dashboardAlertsList = document.getElementById('dashboardAlertsList');
     el.sidebarAlertBadge = document.getElementById('sidebarAlertBadge');
+    el.mobileAlertBadge = document.getElementById('mobileAlertBadge');
 
     el.resetMapBtn = document.getElementById('resetMapBtn');
     el.fitAlertsMapBtn = document.getElementById('fitAlertsMapBtn');
@@ -200,7 +196,6 @@
     el.presetLocationsRow = document.getElementById('presetLocationsRow');
     el.favoritesList = document.getElementById('favoritesList');
     el.recentSearchesList = document.getElementById('recentSearchesList');
-    el.sidebarFavoritesList = document.getElementById('sidebarFavoritesList');
     el.autoRefreshMeta = document.getElementById('autoRefreshMeta');
 
     el.refreshIntervalSelect = document.getElementById('refreshIntervalSelect');
@@ -573,11 +568,11 @@
       el.currentHumidity.textContent = '--%';
       el.humidityComfortText.textContent = 'Kelembapan udara';
       el.currentWind.textContent = unit === 'fahrenheit' ? '-- mph' : '-- km/jam';
-      el.currentWindStrength.textContent = 'Kecepatan angin';
+      el.currentWindStrength.textContent = 'Prakiraan harian';
       el.currentWindDir.textContent = 'Arah angin';
       el.currentRainProb.textContent = '--%';
       el.currentRainDesc.textContent = 'Peluang 12 jam ke depan';
-      el.currentRainTotal.textContent = 'Prakiraan hari ini: -- mm';
+      el.currentRainTotal.textContent = '-- mm';
       renderWeatherAdviceCard();
       return;
     }
@@ -606,9 +601,10 @@
       typeof cur.relativeHumidity === 'number' ? `${Math.round(cur.relativeHumidity)}%` : '--%';
     el.humidityComfortText.textContent = getHumidityComfortLabel(cur.relativeHumidity);
 
+    const windDirShort = api.windDirectionLabel(cur.windDirection).replace(/^Dari arah\s+/i, '');
     el.currentWind.textContent = api.formatWind(cur.windSpeed, unit);
-    el.currentWindStrength.textContent = api.windStrengthLabel(cur.windSpeed);
-    el.currentWindDir.textContent = api.windDirectionLabel(cur.windDirection);
+    el.currentWindStrength.textContent = todayDaily ? 'Prakiraan hari ini' : 'Curah hujan harian';
+    el.currentWindDir.textContent = `${api.windStrengthLabel(cur.windSpeed)} • ${windDirShort}`;
 
     el.currentRainProb.textContent = `${Math.round(maxRain12)}%`;
     el.currentRainDesc.textContent =
@@ -618,8 +614,8 @@
           ? 'Berpotensi hujan ringan'
           : 'Peluang hujan rendah';
     el.currentRainTotal.textContent = todayDaily
-      ? `Prakiraan hari ini: ${Number(todayDaily.precipitationSum || 0).toFixed(1)} mm`
-      : 'Curah hujan harian';
+      ? `${Number(todayDaily.precipitationSum || 0).toFixed(1)} mm`
+      : '-- mm';
 
     renderWeatherAdviceCard();
   }
@@ -1025,12 +1021,18 @@
           : 'Tidak ada peringatan cuaca ekstrem di Indonesia';
     }
 
-    // Badge sidebar hanya tampil menonjol jika ada peringatan di sekitar kota pilihan.
+    // Badge navigasi hanya tampil menonjol jika ada peringatan di sekitar kota pilihan.
     if (nearbyCount > 0) {
       el.sidebarAlertBadge.textContent = String(nearbyCount);
       el.sidebarAlertBadge.hidden = false;
+      if (el.mobileAlertBadge) {
+        el.mobileAlertBadge.hidden = false;
+      }
     } else {
       el.sidebarAlertBadge.hidden = true;
+      if (el.mobileAlertBadge) {
+        el.mobileAlertBadge.hidden = true;
+      }
     }
 
     if (el.dashboardLocalAlertNotice) {
@@ -1092,18 +1094,12 @@
   }
 
   function renderFavoritesAndRecent() {
-    el.sidebarFavoritesList.textContent = '';
     el.favoritesList.textContent = '';
     el.recentSearchesList.textContent = '';
 
     const activeKey = getLocationKey(state.location);
 
     if (state.favorites.length === 0) {
-      const emptySidebar = document.createElement('li');
-      emptySidebar.className = 'sidebar-meta';
-      emptySidebar.textContent = 'Belum ada kota tersimpan.';
-      el.sidebarFavoritesList.appendChild(emptySidebar);
-
       const emptyFull = document.createElement('li');
       emptyFull.className = 'empty-state';
       emptyFull.textContent = 'Belum ada kota tersimpan. Klik ikon bintang di beranda untuk menyimpan kota favorit.';
@@ -1111,25 +1107,6 @@
     } else {
       state.favorites.forEach((loc) => {
         const key = getLocationKey(loc);
-
-        const sideLi = document.createElement('li');
-        const sideBtn = document.createElement('button');
-        sideBtn.type = 'button';
-        sideBtn.className = `sidebar-fav-btn${key === activeKey ? ' is-current' : ''}`;
-        const nameSpan = document.createElement('span');
-        nameSpan.textContent = loc.name;
-        const countrySpan = document.createElement('span');
-        countrySpan.className = 'sidebar-meta';
-        countrySpan.textContent = loc.countryCode || loc.country || '';
-        sideBtn.append(nameSpan, countrySpan);
-        sideBtn.addEventListener('click', () => {
-          closeMobileSidebar();
-          selectLocation(loc);
-          setActiveView('dashboard');
-          showToast(`Menampilkan cuaca ${loc.name}`);
-        });
-        sideLi.appendChild(sideBtn);
-        el.sidebarFavoritesList.appendChild(sideLi);
 
         const fullLi = document.createElement('li');
         fullLi.className = 'location-item-row';
@@ -1622,26 +1599,12 @@
       history.replaceState(null, '', `#${target}`);
     }
 
-    closeMobileSidebar();
-
     if (target === 'dashboard') {
       SkyPulse.map.invalidateSize();
       renderTrendSection();
     } else if (target === 'forecast') {
       renderForecastView();
     }
-  }
-
-  function openMobileSidebar() {
-    el.sidebar.classList.add('is-open');
-    el.sidebarBackdrop.hidden = false;
-    el.menuToggleBtn.setAttribute('aria-expanded', 'true');
-  }
-
-  function closeMobileSidebar() {
-    el.sidebar.classList.remove('is-open');
-    el.sidebarBackdrop.hidden = true;
-    el.menuToggleBtn.setAttribute('aria-expanded', 'false');
   }
 
   function updateUnit(unit) {
@@ -1696,27 +1659,8 @@
       setActiveView('dashboard');
     });
 
-    el.headerSettingsBtn.addEventListener('click', () => {
-      setActiveView('settings');
-    });
-
-    el.menuToggleBtn.addEventListener('click', () => {
-      if (el.sidebar.classList.contains('is-open')) {
-        closeMobileSidebar();
-      } else {
-        openMobileSidebar();
-      }
-    });
-
-    if (el.sidebarCloseBtn) {
-      el.sidebarCloseBtn.addEventListener('click', closeMobileSidebar);
-    }
-
-    el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        closeMobileSidebar();
         el.headerSearchResults.hidden = true;
         el.headerSearchInput.setAttribute('aria-expanded', 'false');
       }

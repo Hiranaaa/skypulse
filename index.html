@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SkyPulse: pantau cuaca terkini, prakiraan per jam dan 7 hari, peta interaktif, serta peringatan dini resmi BMKG dalam satu tampilan yang mudah dipahami.">
-  <meta name="theme-color" content="#0277BD">
+  <meta name="description" content="SkyPulse: pantau cuaca terkini, prakiraan per jam dan 7 hari, peta interaktif, serta peringatan dini resmi BMKG dalam tampilan modern yang mudah dipahami.">
+  <meta name="theme-color" content="#0369A1">
   <title>SkyPulse — Info Cuaca &amp; Peringatan Dini BMKG</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
   <link rel="manifest" href="./manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -18,570 +18,525 @@
   <a class="skip-link" href="#mainContent">Langsung ke konten utama</a>
 
   <header class="topbar">
-    <div class="topbar-left">
-      <button type="button" id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sidebar">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
-      </button>
-      <a href="#dashboard" id="brandLogoLink" class="brand" aria-label="Beranda SkyPulse">
-        <img src="./assets/logo.svg" alt="" width="34" height="34" aria-hidden="true">
-        <span class="brand-text">
-          <span class="brand-name">SkyPulse</span>
-          <span class="brand-tag">Info Cuaca &amp; BMKG</span>
-        </span>
-      </a>
-    </div>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="#dashboard" id="brandLogoLink" class="brand" aria-label="Beranda SkyPulse">
+          <img src="./assets/logo.svg" alt="" width="34" height="34" aria-hidden="true">
+          <span class="brand-text">
+            <span class="brand-name">SkyPulse</span>
+            <span class="brand-tag">Cuaca &amp; Peringatan BMKG</span>
+          </span>
+        </a>
 
-    <div class="topbar-search">
-      <form id="headerSearchForm" class="search-form" role="search" autocomplete="off">
-        <label for="headerSearchInput" class="sr-only">Cari nama kota</label>
-        <div class="search-input-wrap">
-          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-          </svg>
-          <input
-            id="headerSearchInput"
-            type="search"
-            placeholder="Cari kota..."
-            aria-label="Cari nama kota"
-            aria-autocomplete="list"
-            aria-expanded="false"
-            aria-controls="headerSearchResults"
-          >
-          <button type="submit" class="search-submit-btn" aria-label="Cari lokasi">Cari</button>
+        <nav class="top-nav" aria-label="Navigasi utama">
+          <button type="button" class="top-nav-item active" data-view="dashboard" aria-current="page">Beranda</button>
+          <button type="button" class="top-nav-item" data-view="forecast">Prakiraan</button>
+          <button type="button" class="top-nav-item" data-view="alerts">
+            <span>Peringatan</span>
+            <span id="sidebarAlertBadge" class="nav-badge" hidden>0</span>
+          </button>
+          <button type="button" class="top-nav-item" data-view="locations">Kota</button>
+          <button type="button" class="top-nav-item" data-view="settings">Pengaturan</button>
+          <button type="button" class="top-nav-item" data-view="about">Tentang</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <form id="headerSearchForm" class="search-form" role="search" autocomplete="off">
+            <label for="headerSearchInput" class="sr-only">Cari nama kota</label>
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+              </svg>
+              <input
+                id="headerSearchInput"
+                type="search"
+                placeholder="Cari kota..."
+                aria-label="Cari nama kota"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="headerSearchResults"
+              >
+              <button type="submit" class="search-submit-btn" aria-label="Cari lokasi">Cari</button>
+            </div>
+            <ul id="headerSearchResults" class="search-results-dropdown" role="listbox" aria-label="Saran lokasi" hidden></ul>
+          </form>
         </div>
-        <ul id="headerSearchResults" class="search-results-dropdown" role="listbox" aria-label="Saran lokasi" hidden></ul>
-      </form>
-    </div>
 
-    <div class="topbar-actions">
-      <button type="button" id="statusBadge" class="status-pill status-live" aria-live="polite" title="Klik untuk perbarui data langsung">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusBadgeText">AKTIF</span>
-      </button>
+        <div class="topbar-actions">
+          <button type="button" id="statusBadge" class="status-pill status-live" aria-live="polite" title="Klik untuk perbarui data">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusBadgeText">AKTIF</span>
+          </button>
 
-      <button type="button" id="quickUnitBtn" class="chip-btn" aria-label="Ganti satuan suhu" title="Ganti antara Celsius dan Fahrenheit">
-        <span id="quickUnitLabel">°C</span>
-      </button>
+          <button type="button" id="quickUnitBtn" class="chip-btn" aria-label="Ganti satuan suhu" title="Ubah °C atau °F">
+            <span id="quickUnitLabel">°C</span>
+          </button>
 
-      <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Ganti ke mode gelap" title="Ganti Mode Terang/Gelap">
-        <svg id="themeIconSun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" hidden>
-          <path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
-        </svg>
-        <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path fill="currentColor" d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/>
-        </svg>
-      </button>
+          <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Ganti ke mode gelap" title="Mode Terang/Gelap">
+            <svg id="themeIconSun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" hidden>
+              <path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+            </svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+              <path fill="currentColor" d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/>
+            </svg>
+          </button>
 
-      <button type="button" id="refreshBtn" class="icon-btn" aria-label="Perbarui data cuaca sekarang" title="Perbarui data">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
-        </svg>
-      </button>
-
-      <button type="button" id="headerSettingsBtn" class="icon-btn" aria-label="Buka pengaturan" title="Pengaturan">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
-        </svg>
-      </button>
+          <button type="button" id="refreshBtn" class="icon-btn" aria-label="Perbarui cuaca sekarang" title="Perbarui data">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+              <path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+  <main id="mainContent" class="main-container" tabindex="-1">
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
 
-  <div class="app-shell">
-    <aside id="sidebar" class="sidebar" aria-label="Navigasi utama">
-      <div class="sidebar-mobile-header">
-        <span class="sidebar-mobile-title">Menu SkyPulse</span>
-        <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Tutup menu navigasi">&times;</button>
-      </div>
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-          <span>Beranda</span>
-        </button>
-        <button type="button" class="nav-item" data-view="forecast">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-          <span>Prakiraan</span>
-        </button>
-        <button type="button" class="nav-item" data-view="alerts">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
-          <span>Peringatan</span>
-          <span id="sidebarAlertBadge" class="nav-badge" hidden>0</span>
-        </button>
-        <button type="button" class="nav-item" data-view="locations">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-          <span>Pilih Kota</span>
-        </button>
-        <button type="button" class="nav-item" data-view="settings">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-          <span>Pengaturan</span>
-        </button>
-        <button type="button" class="nav-item" data-view="about">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-          <span>Tentang</span>
-        </button>
-      </nav>
-
-      <section class="sidebar-favorites" aria-label="Kota tersimpan">
-        <div class="sidebar-section-header">
-          <span>Kota Tersimpan</span>
-          <button type="button" class="text-link-btn" data-jump-view="locations">Kelola</button>
-        </div>
-        <ul id="sidebarFavoritesList" class="sidebar-fav-list"></ul>
-      </section>
-
-      <div class="sidebar-footer">
-        <p id="autoRefreshMeta" class="sidebar-meta">Pembaruan otomatis: Tiap 15 menit</p>
-      </div>
-    </aside>
-
-    <div class="content-column">
-      <main id="mainContent" class="main-content" tabindex="-1">
-      <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
-
-      <!-- CONTEXT BAR (for Forecast & Alerts views too) -->
-      <section id="locationContextBar" class="location-bar card" aria-label="Lokasi aktif">
-        <div class="location-bar-main">
-          <div class="location-bar-info">
-            <div class="location-title-row">
-              <h1 id="currentLocationName" class="location-heading">Jakarta, Indonesia</h1>
-              <button type="button" id="toggleFavoriteBtn" class="fav-star-btn" aria-pressed="false" aria-label="Simpan kota ke daftar cepat" title="Simpan kota ke daftar cepat">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-              </button>
-            </div>
-            <p class="location-subline">
-              <span id="currentLocationMeta">Waktu setempat</span>
-              <span class="subline-sep" aria-hidden="true">•</span>
-              <span id="lastUpdatedText" aria-live="polite">Memuat data cuaca...</span>
-            </p>
-          </div>
-          <div class="location-bar-actions">
-            <button type="button" id="geolocateBtn" class="btn btn-secondary">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
-              <span>Deteksi Lokasi Saya</span>
+    <!-- COMPACT LOCATION & QUICK-CITY STRIP -->
+    <section id="locationContextBar" class="location-bar" aria-label="Lokasi aktif">
+      <div class="location-bar-main">
+        <div class="location-bar-info">
+          <div class="location-title-row">
+            <h1 id="currentLocationName" class="location-heading">Jakarta, Indonesia</h1>
+            <button type="button" id="toggleFavoriteBtn" class="fav-star-btn" aria-pressed="false" aria-label="Simpan kota ke daftar cepat" title="Simpan kota favorit">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
             </button>
           </div>
+          <p class="location-subline">
+            <span id="currentLocationMeta">Waktu setempat</span>
+            <span class="subline-sep" aria-hidden="true">•</span>
+            <span id="lastUpdatedText" aria-live="polite">Memuat data cuaca...</span>
+          </p>
         </div>
-        <div id="quickCityStrip" class="quick-city-strip" aria-label="Pilih kota cepat"></div>
-      </section>
 
-      <!-- VIEW: BERANDA / DASHBOARD -->
-      <section id="view-dashboard" class="view-panel active" data-view-panel="dashboard" aria-label="Beranda Cuaca">
-        <!-- UNIFIED HERO WEATHER + DAILY ADVICE -->
-        <article id="heroWeatherCard" class="card hero-weather-card" aria-label="Cuaca saat ini dan saran aktivitas">
-          <div class="hero-top-grid">
-            <div class="hero-current-block">
-              <div id="currentConditionIcon" class="hero-weather-icon" aria-hidden="true"></div>
-              <div class="hero-temp-details">
-                <div class="hero-temp-row">
-                  <span id="currentTemp" class="hero-temp">--°C</span>
-                  <span id="currentDayNight" class="condition-pill">--</span>
-                </div>
-                <p id="currentConditionText" class="hero-condition-label">Memuat kondisi cuaca...</p>
-                <p id="currentApparent" class="hero-feels-like">Terasa seperti --</p>
-              </div>
-            </div>
+        <div class="location-bar-actions">
+          <button type="button" id="geolocateBtn" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+            <span>Deteksi Lokasi</span>
+          </button>
+        </div>
+      </div>
 
-            <div id="weatherAdviceCard" class="hero-advice-box" aria-label="Saran cuaca hari ini">
-              <div class="advice-main">
-                <span id="adviceMainIcon" class="advice-icon" aria-hidden="true"></span>
-                <div class="advice-copy">
-                  <h2 id="adviceHeadline" class="advice-headline">Menyiapkan ringkasan cuaca...</h2>
-                  <p id="adviceSubline" class="advice-subline">Saran praktis akan muncul setelah data dimuat.</p>
-                </div>
-                <button type="button" id="adviceActionBtn" class="btn btn-primary btn-sm" hidden>Lihat Peringatan</button>
-              </div>
-              <ul id="adviceTipsList" class="advice-tips"></ul>
+      <div id="quickCityStrip" class="quick-city-strip" aria-label="Pilih kota cepat"></div>
+    </section>
+
+    <!-- VIEW: BERANDA / DASHBOARD -->
+    <section id="view-dashboard" class="view-panel active" data-view-panel="dashboard" aria-label="Beranda Cuaca">
+      <!-- BENTO HERO: WEATHER + SAFETY & ADVICE -->
+      <div class="bento-hero-grid">
+        <article id="heroWeatherCard" class="hero-card" aria-label="Kondisi cuaca terkini">
+          <div class="hero-card-header">
+            <span class="hero-eyebrow">Cuaca Saat Ini</span>
+            <span id="currentDayNight" class="hero-time-pill">--</span>
+          </div>
+
+          <div class="hero-main-row">
+            <div id="currentConditionIcon" class="hero-weather-icon" aria-hidden="true"></div>
+            <div class="hero-temp-stack">
+              <div id="currentTemp" class="hero-temp">--°C</div>
+              <p id="currentConditionText" class="hero-condition-label">Memuat kondisi cuaca...</p>
+              <p id="currentApparent" class="hero-feels-like">Terasa seperti --</p>
             </div>
           </div>
 
-          <div class="trust-bar" aria-label="Transparansi sumber data resmi">
-            <div class="trust-bar-left">
-              <span class="trust-verified-badge">
-                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
-                <span>Data Terverifikasi</span>
-              </span>
-              <span class="trust-sources-text">
-                Peringatan Dini: <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG</a>
-                &bull; Prakiraan Cuaca: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-                &bull; Peta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
-              </span>
+          <div class="hero-metrics-bar" aria-label="Ringkasan metrik cuaca">
+            <div class="hero-metric-item">
+              <span class="hero-metric-label">Kelembapan</span>
+              <strong id="currentHumidity" class="hero-metric-val">--%</strong>
+              <span id="humidityComfortText" class="hero-metric-sub">--</span>
             </div>
-            <button type="button" class="text-link-btn" data-jump-view="about">Info sumber &amp; akurasi &rarr;</button>
+            <div class="hero-metric-item">
+              <span class="hero-metric-label">Angin</span>
+              <strong id="currentWind" class="hero-metric-val">-- km/jam</strong>
+              <span id="currentWindDir" class="hero-metric-sub">--</span>
+            </div>
+            <div class="hero-metric-item">
+              <span class="hero-metric-label">Peluang Hujan</span>
+              <strong id="currentRainProb" class="hero-metric-val">--%</strong>
+              <span id="currentRainDesc" class="hero-metric-sub">12 jam ke depan</span>
+            </div>
+            <div class="hero-metric-item">
+              <span class="hero-metric-label">Curah Hujan</span>
+              <strong id="currentRainTotal" class="hero-metric-val">-- mm</strong>
+              <span id="currentWindStrength" class="hero-metric-sub">Prakiraan hari ini</span>
+            </div>
           </div>
         </article>
 
-        <!-- SUPPORTING METRICS -->
-        <div class="stats-grid" aria-label="Detail cuaca terkini">
-          <article class="card stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Kelembapan</span>
-              <svg class="stat-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69z"/></svg>
-            </div>
-            <div class="stat-value-row">
-              <span id="currentHumidity" class="stat-value">--%</span>
-            </div>
-            <p id="humidityComfortText" class="stat-sub">Memeriksa kelembapan...</p>
-            <p class="stat-meta">Kadar uap air di udara</p>
-          </article>
-
-          <article class="card stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Kecepatan Angin</span>
-              <svg class="stat-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14.5 17c0 1.65-1.35 3-3 3s-3-1.35-3-3h2c0 .55.45 1 1 1s1-.45 1-1-.45-1-1-1H2v-2h9.5c1.65 0 3 1.35 3 3zM19 6.5C19 4.57 17.43 3 15.5 3S12 4.57 12 6.5h2c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S16.33 8 15.5 8H2v2h13.5c1.93 0 3.5-1.57 3.5-3.5zm-.5 4.5H2v2h16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5v2c1.93 0 3.5-1.57 3.5-3.5S20.43 11 18.5 11z"/></svg>
-            </div>
-            <div class="stat-value-row">
-              <span id="currentWind" class="stat-value">-- km/jam</span>
-            </div>
-            <p id="currentWindStrength" class="stat-sub">Memeriksa angin...</p>
-            <p id="currentWindDir" class="stat-meta">Arah angin</p>
-          </article>
-
-          <article class="card stat-card">
-            <div class="stat-card-top">
-              <span class="stat-label">Potensi Hujan</span>
-              <svg class="stat-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.07A9 9 0 0 1 21 13H13v5a3 3 0 0 1-6 0v-1h2v1a1 1 0 0 0 2 0v-5H3a9 9 0 0 1 8-8.93V3a1 1 0 0 1 1-1z"/></svg>
-            </div>
-            <div class="stat-value-row">
-              <span id="currentRainProb" class="stat-value">--%</span>
-            </div>
-            <p id="currentRainDesc" class="stat-sub">Peluang 12 jam ke depan</p>
-            <p id="currentRainTotal" class="stat-meta">Prakiraan hari ini: -- mm</p>
-          </article>
-
-          <article id="localStatusCard" class="card stat-card stat-card-status">
-            <div class="stat-card-top">
-              <span class="stat-label">Status Wilayah</span>
-              <span id="localStatusIcon" class="stat-icon" aria-hidden="true"></span>
-            </div>
-            <div class="stat-value-row">
-              <span id="currentAlertCount" class="stat-value">Memeriksa</span>
-            </div>
-            <p id="currentAlertStatus" class="stat-sub">Memeriksa peringatan BMKG...</p>
-            <button type="button" class="text-link-btn" data-jump-view="alerts">Lihat semua peringatan&nbsp;&rarr;</button>
-          </article>
-        </div>
-
-        <div class="dashboard-grid">
-          <article class="card panel-card panel-chart">
-            <div class="card-header">
-              <div>
-                <h2>Tren 12&ndash;24 Jam ke Depan</h2>
-                <p id="trendChartSummary" class="card-subtitle">Perkiraan suhu dan peluang hujan per jam</p>
+        <article class="card insight-card" aria-label="Status keselamatan wilayah dan saran harian">
+          <div id="localStatusCard" class="local-status-box is-safe">
+            <div class="local-status-head">
+              <span id="localStatusIcon" class="local-status-icon" aria-hidden="true"></span>
+              <div class="local-status-copy">
+                <span class="local-status-kicker">Status Wilayah (BMKG)</span>
+                <strong id="currentAlertCount" class="local-status-title">Memeriksa...</strong>
               </div>
-              <div class="card-controls">
-                <div class="segmented-control" role="group" aria-label="Rentang waktu grafik">
-                  <button type="button" class="seg-btn active" data-trend-hours="12">12 Jam</button>
-                  <button type="button" class="seg-btn" data-trend-hours="24">24 Jam</button>
-                </div>
-                <button type="button" id="toggleDashboardTableBtn" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="dashboardTrendTableWrap">
-                  Lihat Daftar Jam
-                </button>
-              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-jump-view="alerts">Semua &rarr;</button>
             </div>
-            <div class="chart-wrap">
-              <canvas id="tempChart" role="img" aria-label="Grafik perkiraan suhu dan peluang hujan 12 hingga 24 jam ke depan"></canvas>
-              <p id="tempChartFallback" class="chart-fallback" hidden>Grafik belum dapat dimuat. Klik Lihat Daftar Jam di atas untuk membaca detail angka.</p>
-            </div>
-            <div id="dashboardTrendTableWrap" class="table-scroll" hidden>
-              <table class="data-table">
-                <caption class="sr-only">Perkiraan suhu dan peluang hujan per jam</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Jam</th>
-                    <th scope="col">Cuaca</th>
-                    <th scope="col">Suhu</th>
-                    <th scope="col">Peluang Hujan</th>
-                    <th scope="col">Curah Hujan</th>
-                  </tr>
-                </thead>
-                <tbody id="dashboardTrendTableBody"></tbody>
-              </table>
-            </div>
-          </article>
+            <p id="currentAlertStatus" class="local-status-desc">Memeriksa peringatan cuaca ekstrem BMKG...</p>
+          </div>
 
-          <article class="card panel-card panel-alerts">
-            <div class="card-header">
-              <div>
-                <div class="title-with-badge">
-                  <h2>Peringatan Dini Cuaca</h2>
-                  <span class="source-chip">Resmi BMKG</span>
-                </div>
-                <p id="dashboardAlertsMeta" class="card-subtitle">Peringatan dini cuaca ekstrem dari BMKG.go.id</p>
+          <div id="weatherAdviceCard" class="advice-box">
+            <div class="advice-main">
+              <span id="adviceMainIcon" class="advice-icon" aria-hidden="true"></span>
+              <div class="advice-copy">
+                <h2 id="adviceHeadline" class="advice-headline">Menyiapkan saran cuaca...</h2>
+                <p id="adviceSubline" class="advice-subline">Panduan aktivitas akan tampil otomatis.</p>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" data-jump-view="alerts">Semua</button>
+              <button type="button" id="adviceActionBtn" class="btn btn-primary btn-sm" hidden>Baca</button>
             </div>
-            <div id="dashboardLocalAlertNotice" class="local-alert-notice" hidden></div>
-            <ul id="dashboardAlertsList" class="alerts-list" aria-live="polite"></ul>
-          </article>
-        </div>
+            <ul id="adviceTipsList" class="advice-tips"></ul>
+          </div>
 
-        <article class="card panel-card panel-map">
+          <div class="trust-bar" aria-label="Transparansi sumber resmi">
+            <span class="trust-verified-badge">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+              <span>Data Resmi</span>
+            </span>
+            <span class="trust-sources-text">
+              <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG</a> &bull;
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> &bull;
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+            </span>
+            <button type="button" class="text-link-btn" data-jump-view="about">Info sumber &rarr;</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- CHARTS + ALERTS -->
+      <div class="dashboard-grid">
+        <article class="card panel-card panel-chart">
           <div class="card-header">
             <div>
-              <h2>Peta Cuaca &amp; Zona Peringatan</h2>
-              <p class="card-subtitle">Klik area berwarna oranye untuk melihat wilayah kecamatan yang terdampak peringatan BMKG</p>
+              <h2>Tren 12&ndash;24 Jam ke Depan</h2>
+              <p id="trendChartSummary" class="card-subtitle">Perkiraan suhu dan peluang hujan per jam</p>
             </div>
             <div class="card-controls">
-              <span class="map-legend">
-                <span class="legend-item"><span class="legend-swatch legend-marker"></span>Kota Terpilih</span>
-                <span class="legend-item"><span class="legend-swatch legend-polygon"></span>Zona Peringatan BMKG</span>
-              </span>
-              <button type="button" id="resetMapBtn" class="btn btn-outline btn-sm">Kembali ke Kota</button>
-              <button type="button" id="fitAlertsMapBtn" class="btn btn-outline btn-sm">Lihat Semua Zona</button>
+              <div class="segmented-control" role="group" aria-label="Rentang waktu grafik">
+                <button type="button" class="seg-btn active" data-trend-hours="12">12 Jam</button>
+                <button type="button" class="seg-btn" data-trend-hours="24">24 Jam</button>
+              </div>
+              <button type="button" id="toggleDashboardTableBtn" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="dashboardTrendTableWrap">
+                Lihat Daftar Jam
+              </button>
             </div>
           </div>
-          <div id="map" class="map-container" role="region" aria-label="Peta interaktif lokasi terpilih dan zona peringatan BMKG"></div>
-          <p id="mapFallbackMsg" class="map-fallback" hidden>Peta tidak dapat dimuat saat ini. Daftar wilayah terdampak tetap dapat dibaca pada panel Peringatan Dini.</p>
+          <div class="chart-wrap">
+            <canvas id="tempChart" role="img" aria-label="Grafik perkiraan suhu dan peluang hujan 12 hingga 24 jam ke depan"></canvas>
+            <p id="tempChartFallback" class="chart-fallback" hidden>Grafik belum dapat dimuat. Klik Lihat Daftar Jam di atas untuk membaca detail angka.</p>
+          </div>
+          <div id="dashboardTrendTableWrap" class="table-scroll" hidden>
+            <table class="data-table">
+              <caption class="sr-only">Perkiraan suhu dan peluang hujan per jam</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Jam</th>
+                  <th scope="col">Cuaca</th>
+                  <th scope="col">Suhu</th>
+                  <th scope="col">Peluang Hujan</th>
+                  <th scope="col">Curah Hujan</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTrendTableBody"></tbody>
+            </table>
+          </div>
         </article>
-      </section>
 
-      <!-- VIEW: PRAKIRAAN / FORECAST -->
-      <section id="view-forecast" class="view-panel" data-view-panel="forecast" aria-label="Prakiraan Cuaca" hidden>
-        <div class="card panel-card">
-          <div class="card-header">
-            <div>
-              <h2>Prakiraan Cuaca Lengkap</h2>
-              <p class="card-subtitle">Perubahan cuaca per jam dan prakiraan harian 7 hari ke depan (Open-Meteo)</p>
-            </div>
-            <div class="tablist" role="tablist" aria-label="Periode prakiraan">
-              <button type="button" id="tabHourlyBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelHourly">Per Jam (48 Jam)</button>
-              <button type="button" id="tabDailyBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelDaily">Harian (7 Hari)</button>
-            </div>
-          </div>
-
-          <div id="panelHourly" role="tabpanel" aria-labelledby="tabHourlyBtn">
-            <div class="subpanel-bar">
-              <p id="hourlyChartSummary" class="card-subtitle">Prakiraan suhu dan peluang hujan untuk 48 jam mendatang</p>
-              <button type="button" id="toggleHourlyTableBtn" class="btn btn-outline btn-sm" aria-expanded="true" aria-controls="hourlyTableWrap">Sembunyikan Daftar</button>
-            </div>
-            <div class="chart-wrap chart-wrap-tall">
-              <canvas id="hourlyForecastChart" role="img" aria-label="Grafik prakiraan cuaca per jam 48 jam ke depan"></canvas>
-            </div>
-            <div id="hourlyTableWrap" class="table-scroll">
-              <table class="data-table">
-                <caption class="sr-only">Tabel prakiraan cuaca 48 jam</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Tanggal &amp; Jam</th>
-                    <th scope="col">Cuaca</th>
-                    <th scope="col">Suhu</th>
-                    <th scope="col">Peluang Hujan</th>
-                    <th scope="col">Curah Hujan</th>
-                  </tr>
-                </thead>
-                <tbody id="hourlyForecastTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="panelDaily" role="tabpanel" aria-labelledby="tabDailyBtn" hidden>
-            <div class="subpanel-bar">
-              <p id="dailyChartSummary" class="card-subtitle">Suhu tertinggi, terendah, dan peluang hujan harian selama sepekan</p>
-              <button type="button" id="toggleDailyTableBtn" class="btn btn-outline btn-sm" aria-expanded="true" aria-controls="dailyCardsWrap">Sembunyikan Kartu</button>
-            </div>
-            <div class="chart-wrap chart-wrap-tall">
-              <canvas id="dailyForecastChart" role="img" aria-label="Grafik prakiraan suhu dan hujan harian 7 hari"></canvas>
-            </div>
-            <div id="dailyCardsWrap" class="daily-grid"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW: PERINGATAN / ALERTS -->
-      <section id="view-alerts" class="view-panel" data-view-panel="alerts" aria-label="Peringatan Dini BMKG" hidden>
-        <div class="card panel-card">
+        <article class="card panel-card panel-alerts">
           <div class="card-header">
             <div>
               <div class="title-with-badge">
-                <h2>Peringatan Dini Cuaca BMKG</h2>
-                <span class="source-chip">Sumber Resmi: BMKG.go.id</span>
+                <h2>Peringatan Dini Cuaca</h2>
+                <span class="source-chip">Resmi BMKG</span>
               </div>
-              <p id="alertsFeedMeta" class="card-subtitle">Informasi peringatan dini cuaca ekstrem langsung dari BMKG</p>
+              <p id="dashboardAlertsMeta" class="card-subtitle">Peringatan dini cuaca ekstrem langsung dari BMKG.go.id</p>
             </div>
-            <div class="card-controls">
-              <button type="button" id="refreshAlertsOnlyBtn" class="btn btn-primary btn-sm">Cek Peringatan Terbaru</button>
-            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-jump-view="alerts">Lihat Semua</button>
           </div>
+          <div id="dashboardLocalAlertNotice" class="local-alert-notice" hidden></div>
+          <ul id="dashboardAlertsList" class="alerts-list" aria-live="polite"></ul>
+        </article>
+      </div>
 
-          <div class="alerts-toolbar">
-            <div class="filter-field">
-              <label for="alertsFilterInput" class="sr-only">Cari peringatan berdasarkan provinsi, kabupaten, atau cuaca</label>
-              <input id="alertsFilterInput" type="search" placeholder="Cari provinsi atau cuaca...">
-            </div>
-            <label class="checkbox-inline">
-              <input type="checkbox" id="alertsNearToggle">
-              <span>Tampilkan di sekitar kota pilihan saja</span>
-            </label>
+      <!-- MAP -->
+      <article class="card panel-card panel-map">
+        <div class="card-header">
+          <div>
+            <h2>Peta Cuaca &amp; Zona Peringatan</h2>
+            <p class="card-subtitle">Klik area berwarna oranye untuk melihat kecamatan yang terdampak peringatan BMKG</p>
           </div>
-
-          <ul id="fullAlertsList" class="alerts-list alerts-list-full" aria-live="polite"></ul>
+          <div class="card-controls">
+            <span class="map-legend">
+              <span class="legend-item"><span class="legend-swatch legend-marker"></span>Kota Terpilih</span>
+              <span class="legend-item"><span class="legend-swatch legend-polygon"></span>Zona Peringatan</span>
+            </span>
+            <button type="button" id="resetMapBtn" class="btn btn-outline btn-sm">Kembali ke Kota</button>
+            <button type="button" id="fitAlertsMapBtn" class="btn btn-outline btn-sm">Lihat Semua Zona</button>
+          </div>
         </div>
-      </section>
+        <div id="map" class="map-container" role="region" aria-label="Peta interaktif lokasi terpilih dan zona peringatan BMKG"></div>
+        <p id="mapFallbackMsg" class="map-fallback" hidden>Peta tidak dapat dimuat saat ini. Daftar wilayah terdampak tetap dapat dibaca pada panel Peringatan Dini.</p>
+      </article>
+    </section>
 
-      <!-- VIEW: PILIH KOTA / LOCATIONS -->
-      <section id="view-locations" class="view-panel" data-view-panel="locations" aria-label="Pilih Kota dan Favorit" hidden>
-        <div class="locations-layout">
-          <article class="card panel-card">
-            <div class="card-header">
-              <div>
-                <h2>Cari Kota atau Wilayah</h2>
-                <p class="card-subtitle">Cari kota di Indonesia maupun dunia atau pilih dari daftar cepat</p>
-              </div>
-              <button type="button" id="locationsGeolocateBtn" class="btn btn-secondary btn-sm">Deteksi Lokasi</button>
-            </div>
-            <form id="locationsSearchForm" class="inline-search-form" autocomplete="off">
-              <label for="locationsSearchInput" class="sr-only">Nama kota</label>
-              <input id="locationsSearchInput" type="search" placeholder="Ketik nama kota atau daerah...">
-              <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
-            <ul id="locationsSearchResults" class="location-results-list" aria-live="polite"></ul>
-
-            <div class="presets-block">
-              <h3>Kota Populer</h3>
-              <div id="presetLocationsRow" class="preset-chips"></div>
-            </div>
-          </article>
-
-          <article class="card panel-card">
-            <div class="card-header">
-              <div>
-                <h2>Kota Tersimpan</h2>
-                <p class="card-subtitle">Tersimpan langsung di browser perangkat Anda</p>
-              </div>
-            </div>
-            <ul id="favoritesList" class="favorites-list"></ul>
-
-            <div class="recent-block">
-              <h3>Terakhir Dilihat</h3>
-              <ul id="recentSearchesList" class="recent-list"></ul>
-            </div>
-          </article>
+    <!-- VIEW: PRAKIRAAN / FORECAST -->
+    <section id="view-forecast" class="view-panel" data-view-panel="forecast" aria-label="Prakiraan Cuaca" hidden>
+      <div class="card panel-card">
+        <div class="card-header">
+          <div>
+            <h2>Prakiraan Cuaca Lengkap</h2>
+            <p class="card-subtitle">Perubahan cuaca per jam dan prakiraan harian 7 hari ke depan (Open-Meteo)</p>
+          </div>
+          <div class="tablist" role="tablist" aria-label="Periode prakiraan">
+            <button type="button" id="tabHourlyBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelHourly">Per Jam (48 Jam)</button>
+            <button type="button" id="tabDailyBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelDaily">Harian (7 Hari)</button>
+          </div>
         </div>
-      </section>
 
-      <!-- VIEW: PENGATURAN / SETTINGS -->
-      <section id="view-settings" class="view-panel" data-view-panel="settings" aria-label="Pengaturan" hidden>
-        <div class="card panel-card settings-card">
+        <div id="panelHourly" role="tabpanel" aria-labelledby="tabHourlyBtn">
+          <div class="subpanel-bar">
+            <p id="hourlyChartSummary" class="card-subtitle">Prakiraan suhu dan peluang hujan untuk 48 jam mendatang</p>
+            <button type="button" id="toggleHourlyTableBtn" class="btn btn-outline btn-sm" aria-expanded="true" aria-controls="hourlyTableWrap">Sembunyikan Daftar</button>
+          </div>
+          <div class="chart-wrap chart-wrap-tall">
+            <canvas id="hourlyForecastChart" role="img" aria-label="Grafik prakiraan cuaca per jam 48 jam ke depan"></canvas>
+          </div>
+          <div id="hourlyTableWrap" class="table-scroll">
+            <table class="data-table">
+              <caption class="sr-only">Tabel prakiraan cuaca 48 jam</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tanggal &amp; Jam</th>
+                  <th scope="col">Cuaca</th>
+                  <th scope="col">Suhu</th>
+                  <th scope="col">Peluang Hujan</th>
+                  <th scope="col">Curah Hujan</th>
+                </tr>
+              </thead>
+              <tbody id="hourlyForecastTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panelDaily" role="tabpanel" aria-labelledby="tabDailyBtn" hidden>
+          <div class="subpanel-bar">
+            <p id="dailyChartSummary" class="card-subtitle">Suhu tertinggi, terendah, dan peluang hujan harian selama sepekan</p>
+            <button type="button" id="toggleDailyTableBtn" class="btn btn-outline btn-sm" aria-expanded="true" aria-controls="dailyCardsWrap">Sembunyikan Kartu</button>
+          </div>
+          <div class="chart-wrap chart-wrap-tall">
+            <canvas id="dailyForecastChart" role="img" aria-label="Grafik prakiraan suhu dan hujan harian 7 hari"></canvas>
+          </div>
+          <div id="dailyCardsWrap" class="daily-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PERINGATAN / ALERTS -->
+    <section id="view-alerts" class="view-panel" data-view-panel="alerts" aria-label="Peringatan Dini BMKG" hidden>
+      <div class="card panel-card">
+        <div class="card-header">
+          <div>
+            <div class="title-with-badge">
+              <h2>Peringatan Dini Cuaca BMKG</h2>
+              <span class="source-chip">Sumber Resmi: BMKG.go.id</span>
+            </div>
+            <p id="alertsFeedMeta" class="card-subtitle">Informasi peringatan dini cuaca ekstrem langsung dari BMKG</p>
+          </div>
+          <div class="card-controls">
+            <button type="button" id="refreshAlertsOnlyBtn" class="btn btn-primary btn-sm">Cek Peringatan Terbaru</button>
+          </div>
+        </div>
+
+        <div class="alerts-toolbar">
+          <div class="filter-field">
+            <label for="alertsFilterInput" class="sr-only">Cari peringatan berdasarkan provinsi, kabupaten, atau cuaca</label>
+            <input id="alertsFilterInput" type="search" placeholder="Cari provinsi atau cuaca...">
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="alertsNearToggle">
+            <span>Tampilkan di sekitar kota pilihan saja</span>
+          </label>
+        </div>
+
+        <ul id="fullAlertsList" class="alerts-list alerts-list-full" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <!-- VIEW: PILIH KOTA / LOCATIONS -->
+    <section id="view-locations" class="view-panel" data-view-panel="locations" aria-label="Pilih Kota dan Favorit" hidden>
+      <div class="locations-layout">
+        <article class="card panel-card">
           <div class="card-header">
             <div>
-              <h2>Pengaturan Tampilan</h2>
-              <p class="card-subtitle">Semua perubahan langsung aktif dan tersimpan di perangkat Anda</p>
+              <h2>Cari Kota atau Wilayah</h2>
+              <p class="card-subtitle">Cari kota di Indonesia maupun dunia atau pilih dari daftar cepat</p>
             </div>
+            <button type="button" id="locationsGeolocateBtn" class="btn btn-secondary btn-sm">Deteksi Lokasi</button>
           </div>
+          <form id="locationsSearchForm" class="inline-search-form" autocomplete="off">
+            <label for="locationsSearchInput" class="sr-only">Nama kota</label>
+            <input id="locationsSearchInput" type="search" placeholder="Ketik nama kota atau daerah...">
+            <button type="submit" class="btn btn-primary">Cari</button>
+          </form>
+          <ul id="locationsSearchResults" class="location-results-list" aria-live="polite"></ul>
 
-          <div class="settings-list">
-            <div class="setting-row">
-              <div class="setting-info">
-                <h3>Satuan Suhu &amp; Angin</h3>
-                <p>Pilih Celsius (°C, km/jam) sesuai standar Indonesia atau Fahrenheit (°F, mph).</p>
-              </div>
-              <div class="segmented-control" role="group" aria-label="Satuan suhu">
-                <button type="button" class="seg-btn" data-setting-unit="celsius">Celsius (°C, km/jam)</button>
-                <button type="button" class="seg-btn" data-setting-unit="fahrenheit">Fahrenheit (°F, mph)</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-info">
-                <h3>Frekuensi Pembaruan Otomatis</h3>
-                <p>Atur seberapa sering SkyPulse memeriksa pembaruan cuaca dan peringatan BMKG.</p>
-              </div>
-              <div>
-                <label for="refreshIntervalSelect" class="sr-only">Frekuensi pembaruan otomatis</label>
-                <select id="refreshIntervalSelect" class="select-input">
-                  <option value="0">Manual saja</option>
-                  <option value="1">Tiap 1 menit</option>
-                  <option value="5">Tiap 5 menit</option>
-                  <option value="15" selected>Tiap 15 menit (Disarankan)</option>
-                  <option value="30">Tiap 30 menit</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-info">
-                <h3>Tema Tampilan</h3>
-                <p>Pilih Mode Terang yang bersih atau Mode Gelap yang nyaman di mata saat malam hari.</p>
-              </div>
-              <div class="segmented-control" role="group" aria-label="Tema tampilan">
-                <button type="button" class="seg-btn" data-setting-theme="light">Mode Terang</button>
-                <button type="button" class="seg-btn" data-setting-theme="dark">Mode Gelap</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-info">
-                <h3>Data Tersimpan &amp; Mode Offline</h3>
-                <p id="cacheInfoText">SkyPulse menyimpan data cuaca dan peringatan terbaru secara lokal agar tetap terbaca saat koneksi melemah.</p>
-              </div>
-              <div class="setting-actions">
-                <button type="button" id="clearCacheBtn" class="btn btn-outline">Hapus Cache Cuaca</button>
-                <button type="button" id="resetSettingsBtn" class="btn btn-outline">Kembalikan Default</button>
-              </div>
-            </div>
+          <div class="presets-block">
+            <h3>Kota Populer</h3>
+            <div id="presetLocationsRow" class="preset-chips"></div>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- VIEW: TENTANG / ABOUT -->
-      <section id="view-about" class="view-panel" data-view-panel="about" aria-label="Tentang dan Sumber Data" hidden>
-        <div class="card panel-card about-card">
+        <article class="card panel-card">
           <div class="card-header">
             <div>
-              <h2>Tentang SkyPulse &amp; Transparansi Data</h2>
-              <p class="card-subtitle">Mengapa data SkyPulse dapat dipercaya dan bagaimana cara kerjanya</p>
+              <h2>Kota Tersimpan</h2>
+              <p class="card-subtitle">Tersimpan langsung di browser perangkat Anda</p>
+            </div>
+          </div>
+          <ul id="favoritesList" class="favorites-list"></ul>
+
+          <div class="recent-block">
+            <h3>Terakhir Dilihat</h3>
+            <ul id="recentSearchesList" class="recent-list"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW: PENGATURAN / SETTINGS -->
+    <section id="view-settings" class="view-panel" data-view-panel="settings" aria-label="Pengaturan" hidden>
+      <div class="card panel-card settings-card">
+        <div class="card-header">
+          <div>
+            <h2>Pengaturan Tampilan</h2>
+            <p class="card-subtitle">Semua perubahan langsung aktif dan tersimpan di perangkat Anda</p>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>Satuan Suhu &amp; Angin</h3>
+              <p>Pilih Celsius (°C, km/jam) sesuai standar Indonesia atau Fahrenheit (°F, mph).</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Satuan suhu">
+              <button type="button" class="seg-btn" data-setting-unit="celsius">Celsius (°C, km/jam)</button>
+              <button type="button" class="seg-btn" data-setting-unit="fahrenheit">Fahrenheit (°F, mph)</button>
             </div>
           </div>
 
-          <div class="about-grid">
-            <section class="about-section">
-              <h3>Sumber Data Resmi &amp; Terbuka</h3>
-              <p>SkyPulse tidak membuat prakiraan atau peringatan sendiri. Seluruh angka suhu, curah hujan, dan peringatan cuaca ekstrem diambil langsung secara real-time dari lembaga dan penyedia data meteorologi tepercaya:</p>
-              <ul class="about-list">
-                <li>
-                  <strong>BMKG (Badan Meteorologi, Klimatologi, dan Geofisika):</strong>
-                  Peringatan dini cuaca ekstrem di Indonesia diambil langsung dari feed resmi
-                  <a href="https://www.bmkg.go.id/alerts/nowcast/id" target="_blank" rel="noopener noreferrer">BMKG.go.id</a>.
-                </li>
-                <li>
-                  <strong>Open-Meteo Weather &amp; Geocoding:</strong>
-                  Kondisi terkini, prakiraan per jam, dan prakiraan 7 hari disediakan oleh
-                  <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
-                  dengan lisensi terbuka
-                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
-                </li>
-                <li>
-                  <strong>Peta &amp; Visualisasi:</strong>
-                  Peta oleh <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> melalui <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>, serta grafik oleh <a href="https://www.chartjs.org/" target="_blank" rel="noopener noreferrer">Chart.js</a>.
-                </li>
-              </ul>
-            </section>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>Frekuensi Pembaruan Otomatis</h3>
+              <p id="autoRefreshMeta">Pembaruan otomatis: Tiap 15 menit</p>
+            </div>
+            <div>
+              <label for="refreshIntervalSelect" class="sr-only">Frekuensi pembaruan otomatis</label>
+              <select id="refreshIntervalSelect" class="select-input">
+                <option value="0">Manual saja</option>
+                <option value="1">Tiap 1 menit</option>
+                <option value="5">Tiap 5 menit</option>
+                <option value="15" selected>Tiap 15 menit (Disarankan)</option>
+                <option value="30">Tiap 30 menit</option>
+              </select>
+            </div>
+          </div>
 
-            <section class="about-section">
-              <h3>Privasi &amp; Keamanan Pengguna</h3>
-              <ul class="about-list">
-                <li><strong>Tanpa akun &amp; tanpa iklan:</strong> Anda langsung memakai layanan tanpa login atau pelacakan pribadi.</li>
-                <li><strong>Data tersimpan lokal:</strong> Kota favorit, pengaturan tema/satuan, dan cadangan offline hanya disimpan di browser perangkat Anda sendiri (<code>localStorage</code>).</li>
-                <li><strong>Izin lokasi opsional:</strong> Fitur <em>Deteksi Lokasi</em> hanya meminta koordinat jika Anda menekan tombolnya secara sadar.</li>
-              </ul>
-            </section>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>Tema Tampilan</h3>
+              <p>Pilih Mode Terang yang bersih atau Mode Gelap yang nyaman di mata saat malam hari.</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Tema tampilan">
+              <button type="button" class="seg-btn" data-setting-theme="light">Mode Terang</button>
+              <button type="button" class="seg-btn" data-setting-theme="dark">Mode Gelap</button>
+            </div>
+          </div>
 
-            <section class="about-section">
-              <h3>Atribusi Sumber</h3>
-              <p><strong>Sumber data:</strong> BMKG (BMKG.go.id) dan Open-Meteo (open-meteo.com).</p>
-              <p>Jika terjadi kondisi darurat atau cuaca ekstrem di wilayah Anda, selalu ikuti arahan resmi BMKG dan BPBD setempat.</p>
-            </section>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>Data Tersimpan &amp; Mode Offline</h3>
+              <p id="cacheInfoText">SkyPulse menyimpan data cuaca dan peringatan terbaru secara lokal agar tetap terbaca saat koneksi melemah.</p>
+            </div>
+            <div class="setting-actions">
+              <button type="button" id="clearCacheBtn" class="btn btn-outline">Hapus Cache Cuaca</button>
+              <button type="button" id="resetSettingsBtn" class="btn btn-outline">Kembalikan Default</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h3>Tentang &amp; Sumber Data</h3>
+              <p>Pelajari transparansi sumber data BMKG, Open-Meteo, dan privasi SkyPulse.</p>
+            </div>
+            <div class="setting-actions">
+              <button type="button" class="btn btn-secondary" data-jump-view="about">Buka Halaman Tentang &rarr;</button>
+            </div>
           </div>
         </div>
-      </section>
-      </main>
+      </div>
+    </section>
 
-      <footer class="app-footer">
-        <p>Sumber data resmi: <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG (BMKG.go.id)</a> &amp; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo (open-meteo.com)</a> &bull; Peta &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
-      </footer>
-    </div>
-  </div>
+    <!-- VIEW: TENTANG / ABOUT -->
+    <section id="view-about" class="view-panel" data-view-panel="about" aria-label="Tentang dan Sumber Data" hidden>
+      <div class="card panel-card about-card">
+        <div class="card-header">
+          <div>
+            <h2>Tentang SkyPulse &amp; Transparansi Data</h2>
+            <p class="card-subtitle">Mengapa data SkyPulse dapat dipercaya dan bagaimana cara kerjanya</p>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <section class="about-section">
+            <h3>Sumber Data Resmi &amp; Terbuka</h3>
+            <p>SkyPulse tidak membuat prakiraan atau peringatan sendiri. Seluruh angka suhu, curah hujan, dan peringatan cuaca ekstrem diambil langsung secara real-time dari lembaga dan penyedia data meteorologi tepercaya:</p>
+            <ul class="about-list">
+              <li>
+                <strong>BMKG (Badan Meteorologi, Klimatologi, dan Geofisika):</strong>
+                Peringatan dini cuaca ekstrem di Indonesia diambil langsung dari feed resmi
+                <a href="https://www.bmkg.go.id/alerts/nowcast/id" target="_blank" rel="noopener noreferrer">BMKG.go.id</a>.
+              </li>
+              <li>
+                <strong>Open-Meteo Weather &amp; Geocoding:</strong>
+                Kondisi terkini, prakiraan per jam, dan prakiraan 7 hari disediakan oleh
+                <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+                dengan lisensi terbuka
+                <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+              </li>
+              <li>
+                <strong>Peta &amp; Visualisasi:</strong>
+                Peta oleh <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> melalui <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>, serta grafik oleh <a href="https://www.chartjs.org/" target="_blank" rel="noopener noreferrer">Chart.js</a>.
+              </li>
+            </ul>
+          </section>
+
+          <section class="about-section">
+            <h3>Privasi &amp; Keamanan Pengguna</h3>
+            <ul class="about-list">
+              <li><strong>Tanpa akun &amp; tanpa iklan:</strong> Anda langsung memakai layanan tanpa login atau pelacakan pribadi.</li>
+              <li><strong>Data tersimpan lokal:</strong> Kota favorit, pengaturan tema/satuan, dan cadangan offline hanya disimpan di browser perangkat Anda sendiri (<code>localStorage</code>).</li>
+              <li><strong>Izin lokasi opsional:</strong> Fitur <em>Deteksi Lokasi</em> hanya meminta koordinat jika Anda menekan tombolnya secara sadar.</li>
+            </ul>
+          </section>
+
+          <section class="about-section">
+            <h3>Atribusi Sumber</h3>
+            <p><strong>Sumber data:</strong> BMKG (BMKG.go.id) dan Open-Meteo (open-meteo.com).</p>
+            <p>Jika terjadi kondisi darurat atau cuaca ekstrem di wilayah Anda, selalu ikuti arahan resmi BMKG dan BPBD setempat.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Sumber data resmi: <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG (BMKG.go.id)</a> &amp; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo (open-meteo.com)</a> &bull; Peta &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+  </footer>
 
   <nav class="mobile-bottom-nav" aria-label="Navigasi cepat mobile">
     <button type="button" class="bottom-nav-item active" data-view="dashboard">
@@ -595,6 +550,7 @@
     <button type="button" class="bottom-nav-item" data-view="alerts">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
       <span>Peringatan</span>
+      <span id="mobileAlertBadge" class="mobile-nav-dot" hidden></span>
     </button>
     <button type="button" class="bottom-nav-item" data-view="locations">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
