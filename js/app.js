@@ -60,7 +60,9 @@
     refreshTimerId: null,
     searchDebounceId: null,
     toastTimerId: null,
-    isRefreshing: false
+    isRefreshing: false,
+    mapPickSeq: 0,
+    pendingPopupOpen: false
   };
 
   const el = {};
@@ -117,6 +119,7 @@
     el.quickUnitBtn = document.getElementById('quickUnitBtn');
     el.quickUnitLabel = document.getElementById('quickUnitLabel');
     el.themeToggleBtn = document.getElementById('themeToggleBtn');
+    el.themeToggleLabel = document.getElementById('themeToggleLabel');
     el.themeIconSun = document.getElementById('themeIconSun');
     el.themeIconMoon = document.getElementById('themeIconMoon');
     el.refreshBtn = document.getElementById('refreshBtn');
@@ -171,7 +174,12 @@
 
     el.resetMapBtn = document.getElementById('resetMapBtn');
     el.fitAlertsMapBtn = document.getElementById('fitAlertsMapBtn');
+    el.toggleMapExpandBtn = document.getElementById('toggleMapExpandBtn');
     el.mapFallbackMsg = document.getElementById('mapFallbackMsg');
+
+    el.dashboardDailySummary = document.getElementById('dashboardDailySummary');
+    el.dashboardDailyCards = document.getElementById('dashboardDailyCards');
+    el.openForecast7dBtn = document.getElementById('openForecast7dBtn');
 
     el.tabHourlyBtn = document.getElementById('tabHourlyBtn');
     el.tabDailyBtn = document.getElementById('tabDailyBtn');
@@ -296,6 +304,9 @@
     );
     el.themeIconSun.toggleAttribute('hidden', !isDark);
     el.themeIconMoon.toggleAttribute('hidden', isDark);
+    if (el.themeToggleLabel) {
+      el.themeToggleLabel.textContent = isDark ? 'Terang' : 'Gelap';
+    }
 
     document.querySelectorAll('[data-setting-theme]').forEach((btn) => {
       const active = btn.getAttribute('data-setting-theme') === state.settings.theme;
@@ -632,9 +643,14 @@
     el.humidityComfortText.textContent = getHumidityComfortLabel(cur.relativeHumidity);
 
     const windDirShort = api.windDirectionLabel(cur.windDirection).replace(/^Dari arah\s+/i, '');
+    const windStrengthShort = api.windStrengthLabel(cur.windSpeed)
+      .replace(/^Angin sangat kencang$/i, 'Sangat kencang')
+      .replace(/^Angin sepoi-sepoi$/i, 'Sepoi')
+      .replace(/^Angin /i, '')
+      .replace(/^Udara /i, '');
     el.currentWind.textContent = api.formatWind(cur.windSpeed, unit);
     el.currentWindStrength.textContent = todayDaily ? 'Prakiraan hari ini' : 'Curah hujan harian';
-    el.currentWindDir.textContent = `${api.windStrengthLabel(cur.windSpeed)} • ${windDirShort}`;
+    el.currentWindDir.textContent = `${windStrengthShort} • ${windDirShort}`;
 
     el.currentRainProb.textContent = `${Math.round(maxRain12)}%`;
     el.currentRainDesc.textContent =
@@ -750,6 +766,91 @@
     el.dashboardTrendTableBody.appendChild(fragment);
   }
 
+  function createDailyForecastCard(day, index, unit) {
+    const api = SkyPulse.api;
+    const card = document.createElement('article');
+    card.className = `daily-card${index === 0 ? ' is-today' : ''}`;
+
+    const dayEl = document.createElement('div');
+    dayEl.className = 'daily-card-day';
+    dayEl.textContent = index === 0 ? `Hari Ini • ${api.formatIndonesianDay(day.date)}` : api.formatIndonesianDay(day.date);
+
+    const condEl = document.createElement('div');
+    condEl.className = 'daily-card-cond';
+    condEl.appendChild(createWeatherCellNode(day.weatherCode, 1));
+
+    const tempsEl = document.createElement('div');
+    tempsEl.className = 'daily-card-temps';
+    const hiEl = document.createElement('span');
+    hiEl.className = 'daily-high';
+    hiEl.textContent = api.formatTemp(day.tempMax, unit, 1);
+    const loEl = document.createElement('span');
+    loEl.className = 'daily-low';
+    loEl.textContent = `/ ${api.formatTemp(day.tempMin, unit, 1)}`;
+    tempsEl.append(hiEl, loEl);
+
+    const rainEl = document.createElement('div');
+    rainEl.className = 'daily-rain';
+    rainEl.textContent = `Hujan: ${Math.round(day.precipitationProbMax || 0)}% (${Number(day.precipitationSum || 0).toFixed(1)}\u00A0mm)`;
+
+    card.append(dayEl, condEl, tempsEl, rainEl);
+    return card;
+  }
+
+  function renderDashboardDailySection() {
+    if (!el.dashboardDailyCards) {
+      return;
+    }
+    el.dashboardDailyCards.textContent = '';
+    const daily = state.weather && Array.isArray(state.weather.daily) ? state.weather.daily : [];
+
+    if (el.dashboardDailySummary) {
+      el.dashboardDailySummary.textContent = daily.length
+        ? `Prakiraan 7 hari untuk ${state.location.name} (${Number(state.location.latitude).toFixed(2)}, ${Number(state.location.longitude).toFixed(2)})`
+        : 'Menunggu prakiraan 7 hari ke depan...';
+    }
+
+    if (daily.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Prakiraan 7 hari belum tersedia untuk titik ini.';
+      el.dashboardDailyCards.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    daily.slice(0, 7).forEach((day, idx) => {
+      fragment.appendChild(createDailyForecastCard(day, idx, state.settings.unit));
+    });
+    el.dashboardDailyCards.appendChild(fragment);
+  }
+
+  function buildMarkerWeatherSummary() {
+    if (!state.weather || !state.weather.current) {
+      return null;
+    }
+    const api = SkyPulse.api;
+    const unit = state.settings.unit;
+    const cur = state.weather.current;
+    const wmo = api.getWeatherInfo(cur.weatherCode, cur.isDay);
+    const todayDaily = Array.isArray(state.weather.daily) && state.weather.daily[0] ? state.weather.daily[0] : null;
+    const next12 = getUpcomingHourlySlice(12);
+    const maxRain12 = next12.length
+      ? Math.max(...next12.map((item) => item.precipitationProbability || 0))
+      : 0;
+
+    return {
+      tempText: api.formatTemp(cur.temperature, unit, 1),
+      conditionText: wmo.label,
+      humidityText: typeof cur.relativeHumidity === 'number' ? `${Math.round(cur.relativeHumidity)}%` : '--%',
+      windText: api.formatWind(cur.windSpeed, unit),
+      rainProbText: `${Math.round(maxRain12)}%`,
+      dailyRangeText: todayDaily
+        ? `Hari ini: ${api.formatTemp(todayDaily.tempMax, unit, 0)} / ${api.formatTemp(todayDaily.tempMin, unit, 0)}`
+        : ''
+    };
+  }
+
   function renderForecastView() {
     if (state.activeView !== 'forecast') {
       return;
@@ -801,34 +902,8 @@
     if (daily.length > 0) {
       charts.renderDailyChart('dailyForecastChart', daily, unit, isDark);
       const fragment = document.createDocumentFragment();
-      daily.forEach((day) => {
-        const card = document.createElement('article');
-        card.className = 'daily-card';
-
-        const dayEl = document.createElement('div');
-        dayEl.className = 'daily-card-day';
-        dayEl.textContent = api.formatIndonesianDay(day.date);
-
-        const condEl = document.createElement('div');
-        condEl.className = 'daily-card-cond';
-        condEl.appendChild(createWeatherCellNode(day.weatherCode, 1));
-
-        const tempsEl = document.createElement('div');
-        tempsEl.className = 'daily-card-temps';
-        const hiEl = document.createElement('span');
-        hiEl.className = 'daily-high';
-        hiEl.textContent = api.formatTemp(day.tempMax, unit, 1);
-        const loEl = document.createElement('span');
-        loEl.className = 'daily-low';
-        loEl.textContent = `/ ${api.formatTemp(day.tempMin, unit, 1)}`;
-        tempsEl.append(hiEl, loEl);
-
-        const rainEl = document.createElement('div');
-        rainEl.className = 'daily-rain';
-        rainEl.textContent = `Hujan: ${Math.round(day.precipitationProbMax || 0)}% (${Number(day.precipitationSum || 0).toFixed(1)}\u00A0mm)`;
-
-        card.append(dayEl, condEl, tempsEl, rainEl);
-        fragment.appendChild(card);
+      daily.forEach((day, idx) => {
+        fragment.appendChild(createDailyForecastCard(day, idx, unit));
       });
       el.dailyCardsWrap.appendChild(fragment);
     } else {
@@ -1261,11 +1336,14 @@
 
   function renderPresetLocations() {
     el.presetLocationsRow.textContent = '';
+    const activeKey = getLocationKey(state.location);
     PRESET_LOCATIONS.forEach((loc) => {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'preset-chip';
+      const isAct = getLocationKey(loc) === activeKey;
+      chip.className = `preset-chip-btn${isAct ? ' is-active' : ''}`;
       chip.textContent = `${loc.name}${loc.countryCode && loc.countryCode !== 'ID' ? ` (${loc.countryCode})` : ''}`;
+      chip.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       chip.addEventListener('click', () => {
         selectLocation(loc);
         setActiveView('dashboard');
@@ -1277,10 +1355,20 @@
   function renderAllWeatherViews() {
     updateConnectionStatusUI();
     renderLocationBar();
+    renderPresetLocations();
     renderCurrentConditions();
+    renderDashboardDailySection();
     renderTrendSection();
     renderForecastView();
     renderAlertsUI();
+    SkyPulse.map.updateMarkerWeather(
+      formatLocationLabel(state.location),
+      state.location.latitude,
+      state.location.longitude,
+      buildMarkerWeatherSummary(),
+      state.pendingPopupOpen
+    );
+    state.pendingPopupOpen = false;
   }
 
   function addRecentSearch(loc) {
@@ -1450,21 +1538,83 @@
   }
 
   function selectLocation(loc, options) {
+    const opts = options || {};
     state.location = { ...loc };
     state.expandedAlertIds = {};
     writeStorage(STORAGE_KEYS.LOCATION, state.location);
-    if (!options || !options.skipRecent) {
+    if (!opts.skipRecent) {
       addRecentSearch(state.location);
     }
     SkyPulse.map.setLocation(
       state.location.latitude,
       state.location.longitude,
-      formatLocationLabel(state.location)
+      formatLocationLabel(state.location),
+      {
+        preserveZoom: Boolean(opts.preserveZoom),
+        openPopup: Boolean(opts.openPopup),
+        weatherSummary: opts.openPopup ? buildMarkerWeatherSummary() : null
+      }
     );
     renderLocationBar();
+    renderPresetLocations();
     renderFavoritesAndRecent();
     refreshWeatherData();
     renderAlertsUI();
+  }
+
+  function handleMapPickLocation(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      return;
+    }
+    const pickedLat = Number(lat.toFixed(4));
+    const pickedLon = Number(lon.toFixed(4));
+    state.mapPickSeq += 1;
+    const pickSeq = state.mapPickSeq;
+    state.weather = null;
+    state.pendingPopupOpen = true;
+
+    const tentativeLoc = {
+      id: `pin-${pickedLat.toFixed(3)},${pickedLon.toFixed(3)}`,
+      name: `Titik (${pickedLat.toFixed(2)}, ${pickedLon.toFixed(2)})`,
+      admin1: 'Koordinat Peta',
+      country: '',
+      countryCode: '',
+      latitude: pickedLat,
+      longitude: pickedLon,
+      timezone: 'auto'
+    };
+
+    selectLocation(tentativeLoc, {
+      skipRecent: true,
+      preserveZoom: true,
+      openPopup: true
+    });
+
+    SkyPulse.api.reverseGeocode(pickedLat, pickedLon).then((resolved) => {
+      if (state.mapPickSeq !== pickSeq || !resolved) {
+        return;
+      }
+      const preservedTz =
+        state.location && state.location.timezone && state.location.timezone !== 'auto'
+          ? state.location.timezone
+          : resolved.timezone || 'auto';
+      state.location = {
+        ...resolved,
+        timezone: preservedTz
+      };
+      writeStorage(STORAGE_KEYS.LOCATION, state.location);
+      renderLocationBar();
+      renderDashboardDailySection();
+      renderAlertsUI();
+      SkyPulse.map.updateMarkerWeather(
+        formatLocationLabel(state.location),
+        state.location.latitude,
+        state.location.longitude,
+        buildMarkerWeatherSummary(),
+        true
+      );
+      showToast(`Cuaca & 7 hari di ${state.location.name} dimuat`);
+    });
   }
 
   function renderDropdownSearchResults(results, query) {
@@ -1830,7 +1980,12 @@
       SkyPulse.map.setLocation(
         state.location.latitude,
         state.location.longitude,
-        formatLocationLabel(state.location)
+        formatLocationLabel(state.location),
+        {
+          preserveZoom: false,
+          openPopup: true,
+          weatherSummary: buildMarkerWeatherSummary()
+        }
       );
       showToast(`Peta dipusatkan ke ${state.location.name}`);
     });
@@ -1844,6 +1999,35 @@
         showToast('Belum ada zona peringatan aktif saat ini', 'warn');
       }
     });
+
+    document.querySelectorAll('[data-map-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-map-layer') === 'satellite' ? 'satellite' : 'street';
+        SkyPulse.map.setLayerMode(mode);
+        document.querySelectorAll('[data-map-layer]').forEach((b) => {
+          const isCur = b === btn;
+          b.classList.toggle('active', isCur);
+          b.setAttribute('aria-pressed', isCur ? 'true' : 'false');
+        });
+      });
+    });
+
+    if (el.toggleMapExpandBtn) {
+      el.toggleMapExpandBtn.addEventListener('click', () => {
+        const expanded = el.heroWeatherCard.classList.toggle('is-map-expanded');
+        el.toggleMapExpandBtn.textContent = expanded ? 'Normal' : 'Perbesar';
+        el.toggleMapExpandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        SkyPulse.map.invalidateSize();
+      });
+    }
+
+    if (el.openForecast7dBtn) {
+      el.openForecast7dBtn.addEventListener('click', () => {
+        setActiveView('forecast');
+        el.tabDailyBtn.click();
+        global.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
 
     el.tabHourlyBtn.addEventListener('click', () => {
       state.forecastTab = 'hourly';
@@ -1972,7 +2156,17 @@
     renderPresetLocations();
     renderFavoritesAndRecent();
 
-    const mapReady = SkyPulse.map.init('map', state.location);
+    const mapReady = SkyPulse.map.init('map', state.location, {
+      onPickLocation: handleMapPickLocation,
+      onOpenForecast: () => {
+        const section = document.getElementById('dashboardDailySection');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          setActiveView('forecast');
+        }
+      }
+    });
     el.mapFallbackMsg.hidden = mapReady;
 
     bindEvents();

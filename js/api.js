@@ -111,28 +111,28 @@
 
   const UI_SVG_MAP = {
     umbrella:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v1.07A9 9 0 0 1 21 13H13v5a3 3 0 0 1-6 0v-1h2v1a1 1 0 0 0 2 0v-5H3a9 9 0 0 1 8-8.93V3a1 1 0 0 1 1-1z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/>' +
       '</svg>',
     'shield-check':
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>' +
       '</svg>',
     warning:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' +
       '</svg>',
     sun:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>' +
       '</svg>',
     droplet:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>' +
       '</svg>',
     thermometer:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path fill="currentColor" d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zM12 4a1 1 0 0 1 1 1v3h-2V5a1 1 0 0 1 1-1z"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>' +
       '</svg>'
   };
 
@@ -575,6 +575,74 @@
     }));
   }
 
+  async function reverseGeocode(lat, lon) {
+    const coordLabel = `Titik Peta (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`;
+    const fallback = {
+      id: `pin-${Number(lat).toFixed(3)},${Number(lon).toFixed(3)}`,
+      name: coordLabel,
+      admin1: 'Koordinat Pilihan Peta',
+      country: '',
+      countryCode: '',
+      latitude: Number(lat),
+      longitude: Number(lon),
+      timezone: 'auto'
+    };
+
+    const isFileProtocol = global.location && global.location.protocol === 'file:';
+    if (isFileProtocol || !navigator.onLine) {
+      return fallback;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        format: 'jsonv2',
+        lat: String(lat),
+        lon: String(lon),
+        'accept-language': 'id',
+        zoom: '12'
+      });
+      const response = await fetchWithTimeout(
+        `https://nominatim.openstreetmap.org/reverse?${params.toString()}`,
+        4500
+      );
+      if (!response.ok) {
+        return fallback;
+      }
+      const raw = await response.json();
+      if (!raw || raw.error || !raw.address) {
+        return fallback;
+      }
+      const addr = raw.address;
+      const primary =
+        addr.suburb ||
+        addr.village ||
+        addr.town ||
+        addr.city_district ||
+        addr.municipality ||
+        addr.city ||
+        addr.county ||
+        addr.state_district ||
+        addr.state ||
+        raw.name;
+      if (!primary) {
+        return fallback;
+      }
+      const region = addr.city || addr.county || addr.state || '';
+      return {
+        id: `pin-${Number(lat).toFixed(3)},${Number(lon).toFixed(3)}`,
+        name: primary,
+        admin1: region && region !== primary ? region : addr.state && addr.state !== primary ? addr.state : '',
+        country: addr.country || '',
+        countryCode: (addr.country_code || '').toUpperCase(),
+        latitude: Number(lat),
+        longitude: Number(lon),
+        timezone: 'auto'
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   async function fetchBmkgAlertDetail(link) {
     const safeUrl = safeHttpsUrl(link, 'bmkg.go.id');
     if (!safeUrl) {
@@ -670,6 +738,7 @@
     parseCapAlertXml,
     fetchWeather,
     searchLocations,
+    reverseGeocode,
     fetchBmkgAlertDetail,
     fetchBmkgAlerts
   };

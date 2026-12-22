@@ -90,7 +90,7 @@
             <div class="location-title-row">
               <h1 id="currentLocationName" class="page-title">Jakarta, Indonesia</h1>
               <button type="button" id="toggleFavoriteBtn" class="fav-star-btn" aria-pressed="false" aria-label="Simpan kota ke daftar favorit" title="Simpan kota favorit">
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </button>
             </div>
             <p class="page-subtitle">
@@ -105,9 +105,7 @@
               <form id="headerSearchForm" class="search-form" role="search" autocomplete="off">
                 <label for="headerSearchInput" class="sr-only">Cari nama kota</label>
                 <div class="search-input-wrap">
-                  <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                    <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-                  </svg>
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                   <input
                     id="headerSearchInput"
                     type="search"
@@ -222,22 +220,27 @@
 
           <div class="hero-visual-wrap">
             <div class="hero-visual-header">
-              <h2 id="heroHeading" class="card-title">Peta Cuaca &amp; Zona Peringatan</h2>
+              <h2 id="heroHeading" class="card-title">Peta Interaktif &amp; Zona BMKG</h2>
               <div class="hero-map-btns">
+                <div class="segmented-group" role="group" aria-label="Jenis tampilan peta">
+                  <button type="button" class="segmented-btn active" data-map-layer="street" aria-pressed="true">Peta</button>
+                  <button type="button" class="segmented-btn" data-map-layer="satellite" aria-pressed="false">Satelit</button>
+                </div>
                 <button type="button" id="resetMapBtn" class="btn btn-secondary btn-sm">Ke Kota</button>
-                <button type="button" id="fitAlertsMapBtn" class="btn btn-secondary btn-sm">Semua Zona</button>
+                <button type="button" id="fitAlertsMapBtn" class="btn btn-secondary btn-sm">Zona BMKG</button>
+                <button type="button" id="toggleMapExpandBtn" class="btn btn-secondary btn-sm" aria-expanded="false">Perbesar</button>
               </div>
             </div>
             <div class="hero-visual-stage">
-              <div id="map" class="mini-map" role="region" aria-label="Peta interaktif lokasi terpilih dan zona peringatan BMKG"></div>
+              <div id="map" class="mini-map" role="region" aria-label="Peta interaktif untuk memilih titik lokasi dan zona peringatan BMKG"></div>
               <p id="mapFallbackMsg" class="map-fallback" hidden>Peta belum dapat dimuat saat ini. Daftar wilayah terdampak tetap tersedia pada panel Peringatan Dini.</p>
             </div>
             <div class="map-caption-bar">
               <span class="map-legend">
-                <span class="legend-item"><span class="legend-dot legend-marker"></span>Kota Terpilih</span>
+                <span class="legend-item"><span class="legend-dot legend-marker"></span>Pin Lokasi (klik/seret)</span>
                 <span class="legend-item"><span class="legend-dot legend-polygon"></span>Zona Peringatan BMKG</span>
               </span>
-              <span>Klik area oranye untuk rincian kecamatan</span>
+              <span class="map-hint-text">Klik titik mana saja di peta untuk cek cuaca &amp; 7 hari</span>
             </div>
           </div>
         </section>
@@ -270,6 +273,18 @@
             </div>
             <span class="highlight-mag badge-ok" id="hlAlertBadge">Aman</span>
           </button>
+        </section>
+
+        <!-- PRAKIRAAN 7 HARI LANGSUNG DI BERANDA -->
+        <section id="dashboardDailySection" class="card" aria-labelledby="dashboardDailyHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="dashboardDailyHeading" class="card-title">Prakiraan 7 Hari ke Depan</h2>
+              <p id="dashboardDailySummary" class="page-subtitle">Ringkasan prakiraan harian di titik atau kota terpilih</p>
+            </div>
+            <button type="button" id="openForecast7dBtn" class="btn btn-secondary btn-sm">Grafik 48 Jam &amp; 7 Hari &rarr;</button>
+          </div>
+          <div id="dashboardDailyCards" class="daily-grid" aria-live="polite"></div>
         </section>
 
         <!-- GRAFIK TREN + PERINGATAN DINI BMKG -->
