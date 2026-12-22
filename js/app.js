@@ -554,30 +554,24 @@
     }
 
     if (maxRainProb >= 60) {
-      appendAdviceTip('umbrella', `Peluang hujan tinggi hingga ${maxRainProb}% dalam 12 jam`);
+      appendAdviceTip('umbrella', `Hujan tinggi ${maxRainProb}% (12 jam)`);
     } else if (maxRainProb >= 30) {
-      appendAdviceTip('droplet', `Potensi hujan ringan–sedang (${maxRainProb}% dalam 12 jam)`);
+      appendAdviceTip('droplet', `Potensi hujan ${maxRainProb}% (12 jam)`);
     } else {
-      appendAdviceTip('sun', `Cenderung cerah/berawan (peluang hujan ${maxRainProb}%)`);
+      appendAdviceTip('sun', `Cerah–berawan (${maxRainProb}% hujan)`);
     }
 
     const feelsLikeText = api.formatTemp(cur.apparentTemperature, unit, 0);
     if (typeof cur.apparentTemperature === 'number' && cur.apparentTemperature >= 30) {
-      const feelDesc =
-        typeof cur.relativeHumidity === 'number' && cur.relativeHumidity >= 75
-          ? 'Terasa hangat & lembap'
-          : 'Terasa cukup panas';
-      appendAdviceTip('thermometer', `${feelDesc} (${feelsLikeText}) — perbanyak minum air`);
+      appendAdviceTip('thermometer', `Terasa ${feelsLikeText} • Perbanyak minum`);
     } else if (typeof cur.apparentTemperature === 'number' && cur.apparentTemperature <= 20) {
-      appendAdviceTip('thermometer', `Udara terasa sejuk (${feelsLikeText}) — gunakan jaket ringan`);
+      appendAdviceTip('thermometer', `Terasa ${feelsLikeText} • Pakai jaket tipis`);
     } else {
       appendAdviceTip('thermometer', `Suhu terasa nyaman (${feelsLikeText})`);
     }
 
     if (nearbyAlerts.length > 0) {
-      appendAdviceTip('warning', `${nearbyAlerts.length} peringatan resmi BMKG di sekitar ${state.location.name}`);
-    } else {
-      appendAdviceTip('shield-check', `Tidak ada peringatan cuaca ekstrem BMKG di ${state.location.name}`);
+      appendAdviceTip('warning', `${nearbyAlerts.length} peringatan BMKG aktif`);
     }
   }
 
@@ -734,7 +728,7 @@
     const unitSuffix = unit === 'fahrenheit' ? '°F' : '°C';
     const maxRain = Math.max(...slice.map((item) => item.precipitationProbability || 0));
 
-    el.trendChartSummary.textContent = `${state.trendHours} jam ke depan: suhu ${minT}${unitSuffix} – ${maxT}${unitSuffix} • Peluang hujan maks ${maxRain}%`;
+    el.trendChartSummary.textContent = `${state.trendHours} jam ke depan: ${minT}${unitSuffix} – ${maxT}${unitSuffix} • Hujan maks ${maxRain}%`;
 
     const rendered = charts.renderHourlyComboChart('tempChart', slice, unit, isDark, false);
     el.tempChartFallback.hidden = rendered;
@@ -1851,12 +1845,18 @@
   }
 
   function updateTheme(theme) {
+    document.documentElement.classList.add('theme-switching');
     state.settings.theme = theme === 'dark' ? 'dark' : 'light';
     writeStorage(STORAGE_KEYS.SETTINGS, state.settings);
     applySettingsUI();
     renderTrendSection();
     renderForecastView();
     showToast(state.settings.theme === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif');
+    global.requestAnimationFrame(() => {
+      global.requestAnimationFrame(() => {
+        document.documentElement.classList.remove('theme-switching');
+      });
+    });
   }
 
   function scheduleAutoRefresh() {
