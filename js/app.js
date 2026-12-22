@@ -202,6 +202,16 @@
     el.clearCacheBtn = document.getElementById('clearCacheBtn');
     el.resetSettingsBtn = document.getElementById('resetSettingsBtn');
     el.cacheInfoText = document.getElementById('cacheInfoText');
+    el.trustLastUpdated = document.getElementById('trustLastUpdated');
+    el.hlTempTitle = document.getElementById('hlTempTitle');
+    el.hlTempMeta = document.getElementById('hlTempMeta');
+    el.hlTempBadge = document.getElementById('hlTempBadge');
+    el.hlRainTitle = document.getElementById('hlRainTitle');
+    el.hlRainMeta = document.getElementById('hlRainMeta');
+    el.hlRainBadge = document.getElementById('hlRainBadge');
+    el.hlAlertTitle = document.getElementById('hlAlertTitle');
+    el.hlAlertMeta = document.getElementById('hlAlertMeta');
+    el.hlAlertBadge = document.getElementById('hlAlertBadge');
   }
 
   function loadPersistedState() {
@@ -240,11 +250,11 @@
     if (!message) {
       el.statusBanner.hidden = true;
       el.statusBanner.textContent = '';
-      el.statusBanner.className = 'status-banner';
+      el.statusBanner.className = 'alert-banner is-info';
       return;
     }
     el.statusBanner.textContent = message;
-    el.statusBanner.className = `status-banner ${variant === 'error' ? 'is-error' : variant === 'info' ? 'is-info' : ''}`;
+    el.statusBanner.className = `alert-banner ${variant === 'error' ? 'is-error' : variant === 'warn' ? 'is-warn' : 'is-info'}`;
     el.statusBanner.hidden = false;
   }
 
@@ -278,6 +288,7 @@
 
   function applyThemeUI() {
     const isDark = state.settings.theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     el.body.classList.toggle('dark-mode', isDark);
     el.themeToggleBtn.setAttribute(
       'aria-label',
@@ -396,9 +407,16 @@
     if (state.weather && state.weather.current && state.weather.current.time) {
       const formattedTime = api.formatIndonesianDateTime(state.weather.current.time);
       const suffix = !navigator.onLine || state.weatherIsOffline ? ' (Data tersimpan offline)' : '';
-      el.lastUpdatedText.textContent = `Diperbarui ${formattedTime}${suffix}`;
+      const updatedLabel = `Diperbarui ${formattedTime}${suffix}`;
+      el.lastUpdatedText.textContent = updatedLabel;
+      if (el.trustLastUpdated) {
+        el.trustLastUpdated.textContent = updatedLabel;
+      }
     } else {
       el.lastUpdatedText.textContent = 'Menunggu pembaruan cuaca...';
+      if (el.trustLastUpdated) {
+        el.trustLastUpdated.textContent = 'Memeriksa pembaruan...';
+      }
     }
 
     renderQuickCityStrip();
@@ -429,7 +447,7 @@
       return 'Kelembapan udara';
     }
     if (humidity >= 80) {
-      return 'Sangat lembap (terasa gerah)';
+      return 'Sangat lembap';
     }
     if (humidity >= 55) {
       return 'Cukup nyaman';
@@ -560,7 +578,7 @@
 
     if (!state.weather || !state.weather.current) {
       el.heroWeatherCard.classList.remove('is-night');
-      el.currentConditionIcon.appendChild(api.createWeatherIcon('partly-cloudy', 1, 56));
+      el.currentConditionIcon.appendChild(api.createWeatherIcon('partly-cloudy', 1, 22));
       el.currentTemp.textContent = unit === 'fahrenheit' ? '--°F' : '--°C';
       el.currentConditionText.textContent = 'Data cuaca sedang tidak tersedia';
       el.currentApparent.textContent = 'Terasa seperti --';
@@ -573,7 +591,19 @@
       el.currentRainProb.textContent = '--%';
       el.currentRainDesc.textContent = 'Peluang 12 jam ke depan';
       el.currentRainTotal.textContent = '-- mm';
+      if (el.hlTempTitle) {
+        el.hlTempTitle.textContent = 'Data suhu harian belum tersedia';
+        el.hlTempMeta.textContent = 'Prakiraan harian Open-Meteo';
+        el.hlTempBadge.textContent = '--';
+      }
+      if (el.hlRainTitle) {
+        el.hlRainTitle.textContent = 'Menunggu prakiraan hujan';
+        el.hlRainMeta.textContent = 'Curah hujan hari ini: -- mm';
+        el.hlRainBadge.textContent = '--%';
+        el.hlRainBadge.className = 'highlight-mag badge-info';
+      }
       renderWeatherAdviceCard();
+      SkyPulse.map.invalidateSize();
       return;
     }
 
@@ -586,7 +616,7 @@
       : 0;
 
     el.heroWeatherCard.classList.toggle('is-night', cur.isDay === 0);
-    el.currentConditionIcon.appendChild(api.createWeatherIcon(wmo.kind, cur.isDay, 58));
+    el.currentConditionIcon.appendChild(api.createWeatherIcon(wmo.kind, cur.isDay, 22));
 
     el.currentTemp.textContent = api.formatTemp(cur.temperature, unit, 1);
     el.currentConditionText.textContent = wmo.label;
@@ -617,7 +647,40 @@
       ? `${Number(todayDaily.precipitationSum || 0).toFixed(1)} mm`
       : '-- mm';
 
+    if (el.hlTempTitle) {
+      if (todayDaily) {
+        const hi = api.formatTemp(todayDaily.tempMax, unit, 0);
+        const lo = api.formatTemp(todayDaily.tempMin, unit, 0);
+        el.hlTempTitle.textContent = `Maks ${hi} • Min ${lo}`;
+        el.hlTempMeta.textContent = `Terasa seperti ${api.formatTemp(cur.apparentTemperature, unit, 0)} saat ini`;
+        el.hlTempBadge.textContent = `${hi} / ${lo}`;
+      } else {
+        el.hlTempTitle.textContent = wmo.label;
+        el.hlTempMeta.textContent = `Terasa ${api.formatTemp(cur.apparentTemperature, unit, 0)}`;
+        el.hlTempBadge.textContent = api.formatTemp(cur.temperature, unit, 0);
+      }
+    }
+
+    if (el.hlRainTitle) {
+      const peakItem = next12.reduce(
+        (best, item) => ((item.precipitationProbability || 0) > (best.precipitationProbability || 0) ? item : best),
+        next12[0] || { precipitationProbability: 0, time: '' }
+      );
+      const peakHour = peakItem && peakItem.time ? peakItem.time.slice(11, 16) : '';
+      const totalRainTxt = todayDaily ? `${Number(todayDaily.precipitationSum || 0).toFixed(1)} mm` : '-- mm';
+      el.hlRainTitle.textContent =
+        maxRain12 >= 60
+          ? `Peluang hujan tinggi${peakHour ? ` (${peakHour})` : ''}`
+          : maxRain12 >= 30
+            ? `Potensi hujan ringan${peakHour ? ` sekitar ${peakHour}` : ''}`
+            : `Peluang hujan rendah di ${state.location.name}`;
+      el.hlRainMeta.textContent = `Curah hujan harian: ${totalRainTxt}`;
+      el.hlRainBadge.textContent = `${Math.round(maxRain12)}%`;
+      el.hlRainBadge.className = `highlight-mag ${maxRain12 >= 60 ? 'mag-high' : maxRain12 >= 30 ? 'mag-medium' : 'badge-info'}`;
+    }
+
     renderWeatherAdviceCard();
+    SkyPulse.map.invalidateSize();
   }
 
   function createWeatherCellNode(code, isDay) {
@@ -1003,22 +1066,39 @@
     const nearbyCount = sorted.filter((a) => isAlertNearLocation(a, state.location)).length;
 
     el.localStatusIcon.textContent = '';
-    el.localStatusCard.classList.remove('is-safe', 'is-alert');
+    el.localStatusCard.classList.remove('is-ok', 'is-warn', 'is-alert');
     el.heroWeatherCard.classList.toggle('is-alert', nearbyCount > 0);
 
     if (nearbyCount > 0) {
-      el.localStatusCard.classList.add('is-alert');
-      el.localStatusIcon.appendChild(api.createUiIcon('warning', 20));
-      el.currentAlertCount.textContent = `${nearbyCount} Waspada`;
-      el.currentAlertStatus.textContent = `Ada peringatan di sekitar ${state.location.name}`;
+      el.localStatusCard.classList.add('is-warn');
+      el.localStatusIcon.appendChild(api.createUiIcon('warning', 18));
+      el.currentAlertCount.textContent = `${nearbyCount} Peringatan`;
+      el.currentAlertStatus.textContent = `Ada peringatan dini BMKG di sekitar ${state.location.name}`;
     } else {
-      el.localStatusCard.classList.add('is-safe');
-      el.localStatusIcon.appendChild(api.createUiIcon('shield-check', 20));
+      el.localStatusCard.classList.add('is-ok');
+      el.localStatusIcon.appendChild(api.createUiIcon('shield-check', 18));
       el.currentAlertCount.textContent = 'Aman';
       el.currentAlertStatus.textContent =
         allAlerts.length > 0
-          ? `Tidak ada peringatan di ${state.location.name} (${allAlerts.length} di daerah lain)`
+          ? `Tidak ada peringatan di ${state.location.name} (${allAlerts.length} di provinsi lain)`
           : 'Tidak ada peringatan cuaca ekstrem di Indonesia';
+    }
+
+    if (el.hlAlertTitle) {
+      if (nearbyCount > 0) {
+        el.hlAlertTitle.textContent = `${nearbyCount} peringatan dekat ${state.location.name}`;
+        el.hlAlertMeta.textContent = `${allAlerts.length} peringatan aktif nasional BMKG`;
+        el.hlAlertBadge.textContent = `${nearbyCount} Waspada`;
+        el.hlAlertBadge.className = 'highlight-mag mag-high';
+      } else {
+        el.hlAlertTitle.textContent = `${state.location.name} terpantau aman`;
+        el.hlAlertMeta.textContent =
+          allAlerts.length > 0
+            ? `${allAlerts.length} peringatan aktif di wilayah lain Indonesia`
+            : 'Tidak ada peringatan aktif nasional';
+        el.hlAlertBadge.textContent = 'Aman';
+        el.hlAlertBadge.className = 'highlight-mag badge-ok';
+      }
     }
 
     // Badge navigasi hanya tampil menonjol jika ada peringatan di sekitar kota pilihan.
@@ -1040,11 +1120,11 @@
         el.dashboardLocalAlertNotice.hidden = true;
       } else if (nearbyCount > 0) {
         el.dashboardLocalAlertNotice.hidden = false;
-        el.dashboardLocalAlertNotice.className = 'local-alert-notice is-warning';
+        el.dashboardLocalAlertNotice.className = 'alert-banner is-warn local-alert-banner';
         el.dashboardLocalAlertNotice.textContent = `${nearbyCount} peringatan BMKG aktif di sekitar ${state.location.name}. Ketuk daftar di bawah untuk membaca detail wilayah.`;
       } else {
         el.dashboardLocalAlertNotice.hidden = false;
-        el.dashboardLocalAlertNotice.className = 'local-alert-notice is-safe';
+        el.dashboardLocalAlertNotice.className = 'alert-banner is-ok local-alert-banner';
         el.dashboardLocalAlertNotice.textContent = `Wilayah ${state.location.name} terpantau aman. Berikut ${allAlerts.length} peringatan aktif untuk provinsi lain di Indonesia.`;
       }
     }
@@ -1091,6 +1171,7 @@
           : 'Tidak ada peringatan dini aktif saat ini'
     );
     renderWeatherAdviceCard();
+    SkyPulse.map.invalidateSize();
   }
 
   function renderFavoritesAndRecent() {
@@ -1720,10 +1801,22 @@
       btn.addEventListener('click', () => {
         state.trendHours = Number(btn.getAttribute('data-trend-hours')) === 24 ? 24 : 12;
         document.querySelectorAll('[data-trend-hours]').forEach((b) => {
-          b.classList.toggle('active', b === btn);
+          const isCur = b === btn;
+          b.classList.toggle('active', isCur);
+          b.setAttribute('aria-pressed', isCur ? 'true' : 'false');
         });
         renderTrendSection();
       });
+    });
+
+    let resizeMapTimer = null;
+    global.addEventListener('resize', () => {
+      if (resizeMapTimer) {
+        global.clearTimeout(resizeMapTimer);
+      }
+      resizeMapTimer = global.setTimeout(() => {
+        SkyPulse.map.invalidateSize();
+      }, 150);
     });
 
     el.toggleDashboardTableBtn.addEventListener('click', () => {
